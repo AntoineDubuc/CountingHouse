@@ -22,3 +22,14 @@ _charges: dict[str, dict] = {}
 _idempotency: dict[str, dict] = {}
 
 
+def _check_headers(authorization: str, version: str) -> None:
+    if not authorization.startswith("Bearer sk_"):
+        raise HTTPException(401, "invalid API key")
+    if version != SUPPORTED_VERSION:
+        raise HTTPException(400, f"unsupported PayRail-Version {version}")
+
+
+def _brand(number: str) -> str:
+    return {"4": "visa", "5": "mastercard", "3": "amex"}.get(number[:1], "unknown")
+
+
