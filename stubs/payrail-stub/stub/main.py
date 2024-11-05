@@ -33,3 +33,18 @@ def _brand(number: str) -> str:
     return {"4": "visa", "5": "mastercard", "3": "amex"}.get(number[:1], "unknown")
 
 
+def _charge_id() -> str:
+    # v1 ids embed the settlement date (next business day).
+    settle = date.today() + timedelta(days=1)
+    while settle.weekday() >= 5:
+        settle += timedelta(days=1)
+    return f"ch_v1_{settle:%Y%m%d}_{secrets.token_hex(4)}"
+
+
+class TokenIn(BaseModel):
+    card_number: str
+    exp_month: int
+    exp_year: int
+    cvc: str
+
+
