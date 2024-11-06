@@ -48,3 +48,10 @@ class TokenIn(BaseModel):
     cvc: str
 
 
+class ChargeIn(BaseModel):
+    amount: int
+    currency: str
+    source: str
+    description: str = ""
+
+
