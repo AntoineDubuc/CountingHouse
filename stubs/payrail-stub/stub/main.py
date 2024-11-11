@@ -55,3 +55,8 @@ class ChargeIn(BaseModel):
     description: str = ""
 
 
+class RefundIn(BaseModel):
+    charge: str
+    amount: int
+
+
