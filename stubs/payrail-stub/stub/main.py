@@ -60,3 +60,18 @@ class RefundIn(BaseModel):
     amount: int
 
 
+@app.post("/v1/tokens")
+def create_token(body: TokenIn, authorization: str = Header(default=""), payrail_version: str = Header(default="")):
+    _check_headers(authorization, payrail_version)
+    token = {
+        "id": f"tok_v1_{secrets.token_hex(8)}",
+        "brand": _brand(body.card_number),
+        "last4": body.card_number[-4:],
+        "exp_month": body.exp_month,
+        "exp_year": body.exp_year,
+        "_number": body.card_number,
+    }
+    _tokens[token["id"]] = token
+    return {k: v for k, v in token.items() if not k.startswith("_")}
+
+
