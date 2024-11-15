@@ -75,3 +75,17 @@ def create_token(body: TokenIn, authorization: str = Header(default=""), payrail
     return {k: v for k, v in token.items() if not k.startswith("_")}
 
 
+@app.post("/v1/charges")
+def create_charge(
+    body: ChargeIn,
+    authorization: str = Header(default=""),
+    payrail_version: str = Header(default=""),
+    idempotency_key: str = Header(default=""),
+):
+    _check_headers(authorization, payrail_version)
+    if idempotency_key and idempotency_key in _idempotency:
+        return _idempotency[idempotency_key]
+    token = _tokens.get(body.source)
+    if token is None:
+        return JSONResponse({"error": {"code": "invalid_source", "message": "unknown token"}}, status_code=400)
+    charge_id = _charge_id()
