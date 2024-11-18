@@ -89,3 +89,21 @@ def create_charge(
     if token is None:
         return JSONResponse({"error": {"code": "invalid_source", "message": "unknown token"}}, status_code=400)
     charge_id = _charge_id()
+    decline = DECLINES.get(token["_number"])
+    charge = {
+        "id": charge_id,
+        "amount": body.amount,
+        "currency": body.currency,
+        "status": "failed" if decline else "succeeded",
+        "failure_code": decline,
+    }
+    _charges[charge_id] = charge
+    if decline:
+        result = JSONResponse({"error": {"code": decline, "message": "card declined", "charge": charge_id}}, status_code=402)
+        _idempotency[idempotency_key] = {"error": {"code": decline, "message": "card declined", "charge": charge_id}}
+        return result
+    if idempotency_key:
+        _idempotency[idempotency_key] = charge
+    return charge
+
+
