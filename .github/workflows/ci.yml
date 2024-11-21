@@ -1,0 +1,14 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        component: [services/billing-api, services/customer-portal, services/partner-webhooks, stubs/payrail-stub]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r ${{ matrix.component }}/requirements.txt
+      - run: cd ${{ matrix.component }} && python -m pytest -q
