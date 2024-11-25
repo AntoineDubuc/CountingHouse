@@ -12,3 +12,9 @@ def _token(number):
     ).json()["id"]
 
 
+def test_successful_charge_has_v1_id():
+    resp = client.post("/v1/charges", json={"amount": 4900, "currency": "usd", "source": _token("4242424242424242")}, headers=HEADERS)
+    assert resp.json()["status"] == "succeeded"
+    assert resp.json()["id"].startswith("ch_v1_")
+
+
