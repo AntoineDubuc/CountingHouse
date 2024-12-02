@@ -107,3 +107,11 @@ def create_charge(
     return charge
 
 
+@app.get("/v1/charges/{charge_id}")
+def get_charge(charge_id: str, authorization: str = Header(default=""), payrail_version: str = Header(default="")):
+    _check_headers(authorization, payrail_version)
+    if charge_id not in _charges:
+        raise HTTPException(404, "no such charge")
+    return _charges[charge_id]
+
+
