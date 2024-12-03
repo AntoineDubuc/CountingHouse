@@ -115,3 +115,10 @@ def get_charge(charge_id: str, authorization: str = Header(default=""), payrail_
     return _charges[charge_id]
 
 
+@app.post("/v1/refunds")
+def create_refund(body: RefundIn, authorization: str = Header(default=""), payrail_version: str = Header(default="")):
+    _check_headers(authorization, payrail_version)
+    charge = _charges.get(body.charge)
+    if charge is None or charge["status"] != "succeeded":
+        return JSONResponse({"error": {"code": "charge_not_refundable", "message": "cannot refund"}}, status_code=400)
+    return {"id": f"re_v1_{secrets.token_hex(4)}", "charge": body.charge, "amount": body.amount, "status": "succeeded"}
