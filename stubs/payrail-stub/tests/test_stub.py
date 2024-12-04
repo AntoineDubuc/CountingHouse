@@ -18,3 +18,9 @@ def test_successful_charge_has_v1_id():
     assert resp.json()["id"].startswith("ch_v1_")
 
 
+def test_declined_card():
+    resp = client.post("/v1/charges", json={"amount": 4900, "currency": "usd", "source": _token("4000000000000002")}, headers=HEADERS)
+    assert resp.status_code == 402
+    assert resp.json()["error"]["code"] == "card_declined"
+
+
