@@ -24,3 +24,7 @@ def test_declined_card():
     assert resp.json()["error"]["code"] == "card_declined"
 
 
+def test_rejects_other_api_versions():
+    resp = client.post("/v1/tokens", json={"card_number": "4242", "exp_month": 1, "exp_year": 2030, "cvc": "1"},
+                       headers={**HEADERS, "PayRail-Version": "2026-01-15"})
+    assert resp.status_code == 400
