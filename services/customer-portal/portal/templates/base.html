@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Billing{% endblock %}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #1f2933; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #e4e7eb; }
+    .status-open { color: #b44d12; } .status-paid { color: #0e7c3a; }
+    .error { background: #fde8e8; padding: .75rem; border-radius: 4px; }
+    nav a { margin-right: 1rem; }
+  </style>
+</head>
+<body>
+  <nav><a href="/invoices">Invoices</a><a href="/payment-method">Payment method</a></nav>
+  {% block content %}{% endblock %}
+</body>
+</html>
