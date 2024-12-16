@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Payment method{% endblock %}
+{% block content %}
+<h1>Payment method</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% if card %}<p>Current card: {{ card.brand }} ending {{ card.last4 }}, expires {{ card.exp_month }}/{{ card.exp_year }}</p>{% endif %}
+<form method="post" action="/payment-method">
+  <label>Card number <input name="card_number" autocomplete="cc-number" required></label>
+  <label>Expiry month <input name="exp_month" type="number" min="1" max="12" required></label>
+  <label>Expiry year <input name="exp_year" type="number" min="2026" required></label>
+  <label>CVC <input name="cvc" autocomplete="cc-csc" required></label>
+  <button type="submit">Save card</button>
+</form>
+{% endblock %}

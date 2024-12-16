@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Invoice {{ invoice.number }}{% endblock %}
+{% block content %}
+<h1>Invoice {{ invoice.number }}</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<table>
+  <thead><tr><th>Description</th><th>Qty</th><th>Amount</th></tr></thead>
+  <tbody>
+  {% for line in invoice.lines %}
+    <tr><td>{{ line.description }}</td><td>{{ line.quantity }}</td><td>{{ line.amount_cents | money(invoice.currency) }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p>Subtotal: {{ invoice.subtotal_cents | money(invoice.currency) }}</p>
+{% if invoice.discount_cents %}<p>Discount: −{{ invoice.discount_cents | money(invoice.currency) }}</p>{% endif %}
+{% if invoice.credit_applied_cents > 0 %}<p>Credit applied: −{{ invoice.credit_applied_cents | money(invoice.currency) }}</p>{% endif %}
+<p>Tax: {{ invoice.tax_cents | money(invoice.currency) }}</p>
+<p><strong>Total: {{ invoice.total_cents | money(invoice.currency) }}</strong></p>
+{% if invoice.status == "open" %}
+  {% if card %}
+  <form method="post" action="/invoices/{{ invoice.id }}/pay">
+    <button type="submit">Pay with {{ card.brand }} ending {{ card.last4 }}</button>
+  </form>
+  {% else %}
+  <p><a href="/payment-method">Add a card</a> to pay this invoice.</p>
+  {% endif %}
+{% else %}
+  <p>Status: {{ invoice.status }}</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Invoices{% endblock %}
+{% block content %}
+<h1>{{ customer.name }}</h1>
+{% if open_total %}<p>Balance due: <strong>{{ open_total | money(customer.currency) }}</strong></p>{% endif %}
+<table>
+  <thead><tr><th>Invoice</th><th>Period</th><th>Total</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for inv in invoices %}
+    <tr>
+      <td><a href="/invoices/{{ inv.id }}">{{ inv.number }}</a></td>
+      <td>{{ inv.period_start }} – {{ inv.period_end }}</td>
+      <td>{{ inv.total_cents | money(inv.currency) }}</td>
+      <td class="status-{{ inv.status }}">{{ inv.status }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4">No invoices yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
