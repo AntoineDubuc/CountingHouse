@@ -26,3 +26,11 @@ services:
     depends_on:
       db: {condition: service_healthy}
     ports: ["8000:8000"]
+
+  customer-portal:
+    build: ./services/customer-portal
+    env_file: .env
+    environment:
+      BILLING_API_URL: http://billing-api:8000
+    depends_on: [billing-api]
+    ports: ["8001:8001"]
