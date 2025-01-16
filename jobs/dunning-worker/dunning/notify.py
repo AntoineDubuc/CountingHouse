@@ -1,0 +1,14 @@
+import logging
+import smtplib
+from email.message import EmailMessage
+
+from dunning import config
+
+log = logging.getLogger(__name__)
+
+TEMPLATES = {
+    "retry_failed": (
+        "Payment failed for invoice {invoice_number}",
+        "Hi {customer_name},\n\nWe couldn't collect {amount} for invoice {invoice_number}. "
+        "We'll try again on {next_attempt_on}. To update your card: {portal_url}/payment-method\n\nThanks,\nBilling",
+    ),
