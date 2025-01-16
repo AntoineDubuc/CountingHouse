@@ -1,0 +1,15 @@
+"""Minimal PayRail v1 client for the dunning job.
+
+Copied from billing-api's client in early 2025 so this job could run without
+importing the API package. Only does charges.
+"""
+from dataclasses import dataclass
+from typing import Optional
+
+import httpx
+
+from dunning import config
+
+PAYRAIL_VERSION = "2019-06-01"
+
+
