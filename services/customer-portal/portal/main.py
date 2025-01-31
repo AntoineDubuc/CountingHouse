@@ -12,3 +12,11 @@ templates = Jinja2Templates(directory=str(Path(__file__).with_name("templates"))
 templates.env.filters["money"] = lambda cents, cur="usd": f"{(cents or 0) / 100:,.2f} {cur.upper()}"
 
 
+def current_customer(request: Request) -> int:
+    token = request.cookies.get(auth.COOKIE_NAME, "")
+    customer_id = auth.read_token(token) if token else None
+    if customer_id is None:
+        raise HTTPException(401, "sign in using the link in your invoice email")
+    return customer_id
+
+
