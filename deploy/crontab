@@ -1,0 +1,4 @@
+# Installed on the jobs host (see docs/adr/0003). Times are UTC.
+30 2 * * *  cd /opt/billing && docker compose run --rm dunning-worker >> /var/log/billing/dunning.log 2>&1
+0 4 1 * *   cd /opt/billing && docker compose run --rm revenue-export >> /var/log/billing/revenue-export.log 2>&1
+15 3 * * *  /opt/billing/deploy/backup.sh >> /var/log/billing/backup.log 2>&1
