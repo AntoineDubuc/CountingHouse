@@ -20,3 +20,8 @@ def current_customer(request: Request) -> int:
     return customer_id
 
 
+@app.exception_handler(401)
+def unauthorized(request: Request, exc: HTTPException):
+    return templates.TemplateResponse(request, "login.html", {"support_email": config.SUPPORT_EMAIL}, status_code=401)
+
+
