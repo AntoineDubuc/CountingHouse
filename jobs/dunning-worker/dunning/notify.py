@@ -12,3 +12,12 @@ TEMPLATES = {
         "Hi {customer_name},\n\nWe couldn't collect {amount} for invoice {invoice_number}. "
         "We'll try again on {next_attempt_on}. To update your card: {portal_url}/payment-method\n\nThanks,\nBilling",
     ),
+    "final_notice": (
+        "Final notice: invoice {invoice_number}",
+        "Hi {customer_name},\n\nWe've been unable to collect {amount} for invoice {invoice_number} "
+        "after several attempts. Your account will be suspended unless the invoice is paid: "
+        "{portal_url}/invoices\n\nBilling",
+    ),
+}
+
+
