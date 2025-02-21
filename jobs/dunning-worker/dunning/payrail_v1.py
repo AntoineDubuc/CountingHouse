@@ -20,3 +20,15 @@ class PayRailError(Exception):
         self.status = status
 
 
+@dataclass
+class Charge:
+    id: str
+    status: str
+    amount: int
+    currency: str
+    failure_code: Optional[str] = None
+
+
+DECLINE_CODES = {"card_declined", "insufficient_funds", "expired_card", "do_not_honor"}
+
+
