@@ -14,3 +14,21 @@ INVOICE = {
 }
 
 
+def fake_billing(pay_status="succeeded"):
+    def handler(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if path == "/customers/42":
+            return httpx.Response(200, json={"id": 42, "name": "Acme Dental", "currency": "usd"})
+        if path == "/customers/42/invoices":
+            return httpx.Response(200, json=[INVOICE])
+        if path == "/invoices/5" and request.method == "GET":
+            return httpx.Response(200, json=INVOICE)
+        if path == "/invoices/5/pay":
+            return httpx.Response(200, json={"id": 1, "status": pay_status})
+        if path == "/customers/42/payment-method":
+            return httpx.Response(200, json={"brand": "visa", "last4": "4242", "exp_month": 12, "exp_year": 2030})
+        return httpx.Response(404, json={"detail": "not found"})
+
+    return BillingClient(base_url="http://billing", transport=httpx.MockTransport(handler))
+
+
