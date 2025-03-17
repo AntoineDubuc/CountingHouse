@@ -32,3 +32,15 @@ def fake_billing(pay_status="succeeded"):
     return BillingClient(base_url="http://billing", transport=httpx.MockTransport(handler))
 
 
+@pytest.fixture()
+def client():
+    def use(pay_status="succeeded"):
+        app.dependency_overrides[get_billing] = lambda: fake_billing(pay_status)
+        c = TestClient(app)
+        c.cookies.set(COOKIE_NAME, make_token(42))
+        return c
+
+    yield use
+    app.dependency_overrides.clear()
+
+
