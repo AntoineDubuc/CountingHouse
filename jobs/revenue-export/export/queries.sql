@@ -2,3 +2,11 @@
 -- These read billing-api's tables directly (faster than paging the API for
 -- tens of thousands of invoices). Keep in sync with services/billing-api/app/models.py.
 
+-- name: paid_invoices
+-- Invoices paid in the period, with the PayRail charge that paid them.
+SELECT
+    i.id                 AS invoice_id,
+    i.number             AS invoice_number,
+    i.customer_id,
+    c.name               AS customer_name,
+    c.reseller_id,
