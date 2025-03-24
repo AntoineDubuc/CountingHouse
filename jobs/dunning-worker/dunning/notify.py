@@ -21,3 +21,7 @@ TEMPLATES = {
 }
 
 
+def format_amount(cents: int, currency: str) -> str:
+    return f"{cents / 100:,.2f} {currency.upper()}"
+
+
