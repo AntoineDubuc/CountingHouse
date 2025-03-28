@@ -43,3 +43,15 @@ services:
     depends_on:
       db: {condition: service_healthy}
     ports: ["8002:8002"]
+
+  # Jobs. Run on a schedule from deploy/crontab, or by hand:
+  #   docker compose run --rm dunning-worker
+  #   docker compose run --rm revenue-export python -m export.run 2026-09
+  dunning-worker:
+    build: ./jobs/dunning-worker
+    env_file: .env
+    environment:
+      BILLING_API_URL: http://billing-api:8000
+      PAYRAIL_BASE_URL: ${PAYRAIL_BASE_URL:-http://payrail-stub:8090}
+      PORTAL_URL: ${PORTAL_URL:-http://localhost:8001}
+    profiles: [jobs]
