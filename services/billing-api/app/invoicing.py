@@ -15,3 +15,13 @@ from app.config import settings
 from app.models import Coupon, Customer, Invoice, InvoiceLine, Plan, Subscription
 
 
+@dataclass
+class DraftLine:
+    description: str
+    quantity: int
+    unit_amount_cents: int
+    amount_cents: int
+    proration: bool = False
+    kind: str = "subscription"
+
+
