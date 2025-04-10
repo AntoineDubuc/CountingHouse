@@ -16,3 +16,17 @@ COLUMNS = [
 ]
 
 
+def write_revenue_csv(rows: list[RevenueRow], month: date, output_dir: str) -> Path:
+    path = Path(output_dir) / f"revenue_{month:%Y_%m}.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="") as fh:
+        writer = csv.writer(fh)
+        writer.writerow(COLUMNS)
+        for row in rows:
+            writer.writerow(
+                [
+                    row.invoice_number,
+                    row.customer_id,
+                    row.currency,
+                    row.recognized_cents,
+                    row.deferred_cents,
