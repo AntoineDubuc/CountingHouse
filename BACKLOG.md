@@ -4,3 +4,12 @@ Open items, oldest first. Owner and estimate are as recorded when the item was o
 
 ---
 
+## 1. Migrate PayRail v1 → v2
+
+- **Opened:** April 2025 by dana.k · **Labels:** tech-debt, payments · **Owner:** unassigned
+
+PayRail is deprecating v1. We need to move billing-api to the v2 client. Should be straightforward: swap the client library. Est. ~2 weeks.
+
+- *July 2025, raj.p:* PayRail announced the v1 retirement date: March 31, 2027. After that date v1 calls carry a legacy surcharge; full shutdown later in 2027.
+- *January 2026, dana.k:* Bumping this. Still on v1.
+
