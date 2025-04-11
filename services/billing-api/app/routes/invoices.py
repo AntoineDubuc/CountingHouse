@@ -13,3 +13,10 @@ from app.schemas import CreditNoteIn, CreditNoteOut, InvoiceOut, PaymentOut
 router = APIRouter(prefix="/invoices", tags=["invoices"])
 
 
+def _get_invoice(session: Session, invoice_id: int) -> Invoice:
+    invoice = session.get(Invoice, invoice_id)
+    if invoice is None:
+        raise HTTPException(404, "invoice not found")
+    return invoice
+
+
