@@ -11,3 +11,10 @@ import httpx
 from app.config import settings
 
 
+class PayRailError(Exception):
+    def __init__(self, message: str, code: Optional[str] = None, status: Optional[int] = None):
+        super().__init__(message)
+        self.code = code
+        self.status = status
+
+
