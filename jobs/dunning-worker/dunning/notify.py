@@ -25,3 +25,17 @@ def format_amount(cents: int, currency: str) -> str:
     return f"{cents / 100:,.2f} {currency.upper()}"
 
 
+def send(template: str, candidate: dict, **extra) -> None:
+    subject, body = TEMPLATES[template]
+    values = {
+        "invoice_number": candidate["invoice_number"],
+        "customer_name": candidate["customer_name"],
+        "amount": format_amount(candidate["amount_cents"], candidate["currency"]),
+        "portal_url": config.PORTAL_URL,
+        **extra,
+    }
+    msg = EmailMessage()
+    msg["From"] = config.MAIL_FROM
+    msg["To"] = candidate["customer_email"]
+    msg["Subject"] = subject.format(**values)
+    msg.set_content(body.format(**values))
