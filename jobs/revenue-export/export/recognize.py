@@ -10,3 +10,15 @@ from datetime import date, datetime
 from typing import Optional
 
 
+@dataclass
+class RevenueRow:
+    invoice_number: str
+    customer_id: int
+    currency: str
+    recognized_cents: int
+    deferred_cents: int
+    tax_cents: int
+    settlement_date: Optional[date]
+    kind: str
+
+
