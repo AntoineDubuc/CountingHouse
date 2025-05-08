@@ -8,3 +8,11 @@ class ORM(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class CustomerIn(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    email: str
+    reseller_id: Optional[int] = None
+    tax_rate: float = 0.0
+    currency: str = "usd"
+
+
