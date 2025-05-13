@@ -22,3 +22,12 @@ class RevenueRow:
     kind: str
 
 
+def settlement_date_from_charge(charge_id: Optional[str]) -> Optional[date]:
+    if not charge_id or not charge_id.startswith("ch_v1_"):
+        return None
+    try:
+        return datetime.strptime(charge_id.split("_")[2], "%Y%m%d").date()
+    except (IndexError, ValueError):
+        return None
+
+
