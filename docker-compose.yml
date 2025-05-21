@@ -65,3 +65,6 @@ services:
     volumes:
       - ./exports:/exports
     profiles: [jobs]
+
+volumes:
+  pgdata:
