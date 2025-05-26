@@ -39,3 +39,11 @@ def send(template: str, candidate: dict, **extra) -> None:
     msg["To"] = candidate["customer_email"]
     msg["Subject"] = subject.format(**values)
     msg.set_content(body.format(**values))
+    if not config.SMTP_HOST or config.DRY_RUN:
+        log.info("[email] to=%s subject=%s", msg["To"], msg["Subject"])
+        return
+    with smtplib.SMTP(config.SMTP_HOST, config.SMTP_PORT) as smtp:
+        smtp.starttls()
+        if config.SMTP_USER:
+            smtp.login(config.SMTP_USER, config.SMTP_PASSWORD)
+        smtp.send_message(msg)
