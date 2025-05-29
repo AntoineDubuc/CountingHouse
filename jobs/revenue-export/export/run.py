@@ -15,3 +15,14 @@ from export.sqlfile import load_queries
 log = logging.getLogger("revenue-export")
 
 
+def month_bounds(arg: str | None) -> tuple[date, date]:
+    if arg:
+        year, month = (int(x) for x in arg.split("-"))
+    else:
+        today = date.today()
+        year, month = (today.year, today.month - 1) if today.month > 1 else (today.year - 1, 12)
+    start = date(year, month, 1)
+    end = date(year + (month == 12), month % 12 + 1, 1)
+    return start, end
+
+
