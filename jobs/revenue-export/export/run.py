@@ -26,3 +26,22 @@ def month_bounds(arg: str | None) -> tuple[date, date]:
     return start, end
 
 
+def run(month_start: date, month_end: date) -> list:
+    queries = load_queries()
+    params = {"period_start": month_start, "period_end": month_end}
+    with psycopg.connect(config.DATABASE_URL, row_factory=dict_row) as conn:
+        paid = conn.execute(queries["paid_invoices"], params).fetchall()
+        annual = conn.execute(queries["annual_invoices_in_service"], params).fetchall()
+        prorations = conn.execute(queries["proration_lines"], params).fetchall()
+        credits = conn.execute(queries["credit_notes"], params).fetchall()
+        uncollectible = conn.execute(queries["uncollectible"], params).fetchall()
+
+    paid_numbers = {r["invoice_number"] for r in paid}
+    rows = [recognize_monthly(r) for r in paid if r["service_interval"] == "month"]
+    rows += [
+        recognize_annual(r, month_start, month_end, paid_this_month=r["invoice_number"] in paid_numbers)
+        for r in annual
+    ]
+    missing_settlement = [r.invoice_number for r in rows if r.settlement_date is None]
+    if missing_settlement:
+        log.warning("%d rows without a settlement date: %s", len(missing_settlement), missing_settlement[:10])
