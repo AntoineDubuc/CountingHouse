@@ -45,3 +45,12 @@ def run(month_start: date, month_end: date) -> list:
     missing_settlement = [r.invoice_number for r in rows if r.settlement_date is None]
     if missing_settlement:
         log.warning("%d rows without a settlement date: %s", len(missing_settlement), missing_settlement[:10])
+
+    files = [csvfile.write_revenue_csv(rows, month_start, config.OUTPUT_DIR)]
+    files.append(csvfile.write_simple_csv("prorations", prorations, month_start, config.OUTPUT_DIR))
+    files.append(csvfile.write_simple_csv("credit_notes", credits, month_start, config.OUTPUT_DIR))
+    files.append(csvfile.write_simple_csv("uncollectible", uncollectible, month_start, config.OUTPUT_DIR))
+    sftp.upload(files)
+    return rows
+
+
