@@ -30,3 +30,11 @@ def write_revenue_csv(rows: list[RevenueRow], month: date, output_dir: str) -> P
                     row.currency,
                     row.recognized_cents,
                     row.deferred_cents,
+                    row.tax_cents,
+                    row.settlement_date.isoformat() if row.settlement_date else "",
+                    row.kind,
+                ]
+            )
+    return path
+
+
