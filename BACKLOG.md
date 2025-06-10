@@ -13,3 +13,9 @@ PayRail is deprecating v1. We need to move billing-api to the v2 client. Should 
 - *July 2025, raj.p:* PayRail announced the v1 retirement date: March 31, 2027. After that date v1 calls carry a legacy surcharge; full shutdown later in 2027.
 - *January 2026, dana.k:* Bumping this. Still on v1.
 
+## 2. Month-end revenue export needs manual fixes
+
+- **Opened:** June 2025 by Finance (via raj.p) · **Labels:** finance, reporting · **Owner:** unassigned
+
+Every month Finance spends about 20 hours fixing the revenue file before it goes into the accounting system: prorated lines, credit notes and annual plans don't line up.
+
