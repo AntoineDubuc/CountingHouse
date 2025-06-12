@@ -12,3 +12,9 @@ SOFT_DECLINES = {"insufficient_funds", "processor_error", "do_not_honor"}
 HARD_DECLINES = {"card_declined", "expired_card", "invalid_source"}
 
 
+def first_failure_date(candidate: dict) -> date:
+    if candidate.get("due_at"):
+        return datetime.fromisoformat(candidate["due_at"]).date()
+    return date.today()
+
+
