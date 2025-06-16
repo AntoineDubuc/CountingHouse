@@ -18,3 +18,11 @@ def first_failure_date(candidate: dict) -> date:
     return date.today()
 
 
+def next_retry_date(candidate: dict, today: date) -> Optional[date]:
+    attempts = candidate["attempts"]
+    if attempts > len(RETRY_OFFSETS_DAYS):
+        return None
+    start = first_failure_date(candidate)
+    return start + timedelta(days=RETRY_OFFSETS_DAYS[attempts - 1])
+
+
