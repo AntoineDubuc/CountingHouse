@@ -18,3 +18,11 @@ SELECT
     i.total_cents,
     i.period_start,
     i.period_end,
+    i.service_interval,
+    i.paid_at,
+    p.payrail_v1_charge_id,
+    p.payrail_v1_status,
+    p.amount_cents       AS paid_cents,
+    p.refunded_cents
+FROM invoices i
+JOIN customers c ON c.id = i.customer_id
