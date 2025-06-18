@@ -25,3 +25,8 @@ def unauthorized(request: Request, exc: HTTPException):
     return templates.TemplateResponse(request, "login.html", {"support_email": config.SUPPORT_EMAIL}, status_code=401)
 
 
+@app.get("/healthz")
+def healthz():
+    return {"status": "ok"}
+
+
