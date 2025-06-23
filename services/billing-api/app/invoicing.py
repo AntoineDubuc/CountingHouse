@@ -25,3 +25,14 @@ class DraftLine:
     kind: str = "subscription"
 
 
+@dataclass
+class DraftInvoice:
+    lines: list[DraftLine] = field(default_factory=list)
+    subtotal_cents: int = 0
+    discount_cents: int = 0
+    credit_applied_cents: int = 0
+    tax_cents: int = 0
+    total_cents: int = 0
+    coupon_consumed: bool = False
+
+
