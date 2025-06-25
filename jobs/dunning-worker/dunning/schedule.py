@@ -26,3 +26,10 @@ def next_retry_date(candidate: dict, today: date) -> Optional[date]:
     return start + timedelta(days=RETRY_OFFSETS_DAYS[attempts - 1])
 
 
+def is_due(candidate: dict, today: date) -> bool:
+    if candidate.get("next_attempt_on"):
+        return date.fromisoformat(candidate["next_attempt_on"]) <= today
+    retry_on = next_retry_date(candidate, today)
+    return retry_on is not None and retry_on <= today
+
+
