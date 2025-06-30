@@ -31,3 +31,7 @@ def settlement_date_from_charge(charge_id: Optional[str]) -> Optional[date]:
         return None
 
 
+def overlap_days(a_start: date, a_end: date, b_start: date, b_end: date) -> int:
+    return max((min(a_end, b_end) - max(a_start, b_start)).days, 0)
+
+
