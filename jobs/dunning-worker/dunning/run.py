@@ -37,3 +37,35 @@ def process(candidate: dict, payrail: PayRailV1Client, today: date) -> str:
         status, charge_id, failure = charge.status, charge.id, charge.failure_code
     except PayRailError as exc:
         status, charge_id, failure = "failed", None, exc.code or "processor_error"
+
+    billing.record_retry(candidate["invoice_id"], status, charge_id, failure, final=final and status != "succeeded")
+    if status == "succeeded":
+        return "recovered"
+    if final:
+        notify.send("final_notice", candidate)
+        return "uncollectible"
+    next_on = schedule.next_retry_date({**candidate, "attempts": candidate["attempts"] + 1}, today)
+    if next_on and schedule.should_remind(candidate, failure):
+        notify.send("retry_failed", candidate, next_attempt_on=next_on.isoformat())
+        billing.record_reminder(candidate["invoice_id"], next_on)
+    return "failed"
+
+
+def main() -> int:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
+    today = date.today()
+    payrail = PayRailV1Client()
+    results: dict[str, int] = {}
+    for candidate in billing.fetch_candidates():
+        try:
+            outcome = process(candidate, payrail, today)
+        except Exception:  # keep going; one bad invoice shouldn't stop the run
+            log.exception("failed processing invoice %s", candidate.get("invoice_number"))
+            outcome = "error"
+        results[outcome] = results.get(outcome, 0) + 1
+    log.info("dunning run complete: %s", results)
+    return 1 if results.get("error") else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
