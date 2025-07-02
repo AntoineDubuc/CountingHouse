@@ -64,3 +64,19 @@ class PayRailV1Client:
             err = data.get("error", {})
             raise PayRailError(err.get("message", "PayRail request failed"), err.get("code"), resp.status_code)
         return data
+
+    def create_charge(self, token: str, amount_cents: int, currency: str, idempotency_key: str, description: str = "") -> Charge:
+        data = self._post(
+            "/v1/charges",
+            {"amount": amount_cents, "currency": currency, "source": token, "description": description},
+            idempotency_key=idempotency_key,
+        )
+        if "error" in data:
+            return Charge(
+                id=data["error"].get("charge", ""),
+                status="failed",
+                amount=amount_cents,
+                currency=currency,
+                failure_code=data["error"]["code"],
+            )
+        return Charge(data["id"], data["status"], data["amount"], data["currency"], data.get("failure_code"))
