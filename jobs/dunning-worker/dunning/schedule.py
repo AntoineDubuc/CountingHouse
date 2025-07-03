@@ -33,3 +33,7 @@ def is_due(candidate: dict, today: date) -> bool:
     return retry_on is not None and retry_on <= today
 
 
+def is_final_attempt(candidate: dict) -> bool:
+    return candidate["attempts"] >= len(RETRY_OFFSETS_DAYS)
+
+
