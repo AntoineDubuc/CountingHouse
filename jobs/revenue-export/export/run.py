@@ -54,3 +54,13 @@ def run(month_start: date, month_end: date) -> list:
     return rows
 
 
+def main() -> int:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
+    start, end = month_bounds(sys.argv[1] if len(sys.argv) > 1 else None)
+    rows = run(start, end)
+    log.info("exported %d revenue rows for %s", len(rows), start.strftime("%Y-%m"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
