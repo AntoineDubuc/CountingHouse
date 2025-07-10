@@ -19,3 +19,9 @@ PayRail is deprecating v1. We need to move billing-api to the v2 client. Should 
 
 Every month Finance spends about 20 hours fixing the revenue file before it goes into the accounting system: prorated lines, credit notes and annual plans don't line up.
 
+## 3. Automate credit notes
+
+- **Opened:** July 2025 by raj.p · **Labels:** finance · **Owner:** unassigned
+
+Credit notes are entered by hand through the API by Finance. Add rules for common cases (service outages, downgrades).
+
