@@ -12,3 +12,10 @@ from app.schemas import ChangePlanIn, SubscriptionIn, SubscriptionOut
 router = APIRouter(prefix="/subscriptions", tags=["subscriptions"])
 
 
+def _plan_by_code(session: Session, code: str) -> Plan:
+    plan = session.scalar(select(Plan).where(Plan.code == code, Plan.active.is_(True)))
+    if plan is None:
+        raise HTTPException(404, f"plan {code} not found")
+    return plan
+
+
