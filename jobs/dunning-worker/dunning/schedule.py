@@ -37,3 +37,7 @@ def is_final_attempt(candidate: dict) -> bool:
     return candidate["attempts"] >= len(RETRY_OFFSETS_DAYS)
 
 
+def should_remind(candidate: dict, failure_code: Optional[str]) -> bool:
+    if failure_code in HARD_DECLINES:
+        return True
+    return candidate["reminders_sent"] < 2
