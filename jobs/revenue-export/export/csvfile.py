@@ -38,3 +38,13 @@ def write_revenue_csv(rows: list[RevenueRow], month: date, output_dir: str) -> P
     return path
 
 
+def write_simple_csv(name: str, rows: list[dict], month: date, output_dir: str) -> Path:
+    path = Path(output_dir) / f"{name}_{month:%Y_%m}.csv"
+    with path.open("w", newline="") as fh:
+        if not rows:
+            fh.write("")
+            return path
+        writer = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
+    return path
