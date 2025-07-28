@@ -32,3 +32,11 @@ def record_retry(invoice_id: int, status: str, charge_id: str | None, failure_co
     return resp.json()
 
 
+def record_reminder(invoice_id: int, next_attempt_on: date) -> None:
+    resp = httpx.post(
+        f"{config.BILLING_API_URL}/internal/invoices/{invoice_id}/reminder-sent",
+        params={"next_attempt_on": next_attempt_on.isoformat()},
+        headers=_headers(),
+        timeout=30,
+    )
+    resp.raise_for_status()
