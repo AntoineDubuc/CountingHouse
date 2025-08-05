@@ -35,3 +35,17 @@ def overlap_days(a_start: date, a_end: date, b_start: date, b_end: date) -> int:
     return max((min(a_end, b_end) - max(a_start, b_start)).days, 0)
 
 
+def recognize_monthly(row: dict) -> RevenueRow:
+    net = row["subtotal_cents"] - row["discount_cents"] - row["refunded_cents"]
+    return RevenueRow(
+        invoice_number=row["invoice_number"],
+        customer_id=row["customer_id"],
+        currency=row["currency"],
+        recognized_cents=net,
+        deferred_cents=0,
+        tax_cents=row["tax_cents"],
+        settlement_date=settlement_date_from_charge(row["payrail_v1_charge_id"]),
+        kind="monthly",
+    )
+
+
