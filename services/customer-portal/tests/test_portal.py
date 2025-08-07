@@ -44,3 +44,7 @@ def client():
     app.dependency_overrides.clear()
 
 
+def test_requires_sign_in():
+    assert TestClient(app).get("/invoices").status_code == 401
+
+
