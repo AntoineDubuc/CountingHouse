@@ -49,3 +49,19 @@ def recognize_monthly(row: dict) -> RevenueRow:
     )
 
 
+def recognize_annual(row: dict, month_start: date, month_end: date, paid_this_month: bool) -> RevenueRow:
+    net = row["subtotal_cents"] - row["discount_cents"]
+    total_days = max((row["period_end"] - row["period_start"]).days, 1)
+    days = overlap_days(row["period_start"], row["period_end"], month_start, month_end)
+    recognized = round(net * days / total_days)
+    deferred = net - recognized if paid_this_month else 0
+    return RevenueRow(
+        invoice_number=row["invoice_number"],
+        customer_id=row["customer_id"],
+        currency=row["currency"],
+        recognized_cents=recognized,
+        deferred_cents=deferred,
+        tax_cents=row["tax_cents"] if paid_this_month else 0,
+        settlement_date=settlement_date_from_charge(row["payrail_v1_charge_id"]),
+        kind="annual",
+    )
