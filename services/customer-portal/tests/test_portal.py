@@ -48,3 +48,9 @@ def test_requires_sign_in():
     assert TestClient(app).get("/invoices").status_code == 401
 
 
+def test_invoice_list_shows_balance(client):
+    resp = client().get("/invoices")
+    assert resp.status_code == 200
+    assert "98.00 USD" in resp.text
+
+
