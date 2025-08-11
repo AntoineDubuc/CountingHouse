@@ -12,3 +12,18 @@ class BillingError(Exception):
         self.detail = detail
 
 
+class BillingClient:
+    def __init__(self, base_url: Optional[str] = None, transport: Optional[httpx.BaseTransport] = None):
+        self._client = httpx.Client(base_url=base_url or config.BILLING_API_URL, timeout=20, transport=transport)
+
+    def _check(self, resp: httpx.Response) -> dict | list:
+        if resp.status_code >= 400:
+            try:
+                detail = resp.json().get("detail", resp.text)
+            except ValueError:
+                detail = resp.text
+            raise BillingError(resp.status_code, str(detail))
+        return resp.json()
+
+    def customer(self, customer_id: int) -> dict:
+        return self._check(self._client.get(f"/customers/{customer_id}"))
