@@ -35,3 +35,19 @@ class Reseller(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
 
+class Customer(Base):
+    __tablename__ = "customers"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(200))
+    email: Mapped[str] = mapped_column(String(320), index=True)
+    reseller_id: Mapped[Optional[int]] = mapped_column(ForeignKey("resellers.id"))
+    tax_rate: Mapped[float] = mapped_column(Numeric(6, 4), default=0)
+    credit_balance_cents: Mapped[int] = mapped_column(Integer, default=0)
+    currency: Mapped[str] = mapped_column(String(3), default="usd")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+    reseller: Mapped[Optional[Reseller]] = relationship()
+    payment_methods: Mapped[list["PaymentMethod"]] = relationship(back_populates="customer")
+
+
