@@ -36,3 +36,7 @@ class DraftInvoice:
     coupon_consumed: bool = False
 
 
+def days_in_period(start: date, end: date) -> int:
+    return max((end - start).days, 1)
+
+
