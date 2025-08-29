@@ -27,3 +27,15 @@ class Charge:
     failure_code: Optional[str] = None
 
 
+@dataclass
+class Token:
+    id: str
+    brand: str
+    last4: str
+    exp_month: int
+    exp_year: int
+
+
+DECLINE_CODES = {"card_declined", "insufficient_funds", "expired_card", "do_not_honor"}
+
+
