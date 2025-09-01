@@ -39,3 +39,17 @@ class Token:
 DECLINE_CODES = {"card_declined", "insufficient_funds", "expired_card", "do_not_honor"}
 
 
+class PayRailV1Client:
+    def __init__(self, base_url: Optional[str] = None, api_key: Optional[str] = None, timeout: float = 15.0):
+        self.base_url = (base_url or settings.payrail_base_url).rstrip("/")
+        self.api_key = api_key or settings.payrail_api_key
+        self.timeout = timeout
+
+    def _headers(self, idempotency_key: Optional[str] = None) -> dict:
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "PayRail-Version": settings.payrail_api_version,
+        }
+        if idempotency_key:
+            headers["Idempotency-Key"] = idempotency_key
+        return headers
