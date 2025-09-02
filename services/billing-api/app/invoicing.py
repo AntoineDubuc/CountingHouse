@@ -40,3 +40,16 @@ def days_in_period(start: date, end: date) -> int:
     return max((end - start).days, 1)
 
 
+def add_interval(start: date, interval: str) -> date:
+    if interval == "year":
+        try:
+            return start.replace(year=start.year + 1)
+        except ValueError:  # Feb 29
+            return start.replace(year=start.year + 1, day=28)
+    month = start.month + 1
+    year = start.year + (1 if month > 12 else 0)
+    month = 1 if month > 12 else month
+    day = min(start.day, 28)
+    return date(year, month, day)
+
+
