@@ -16,3 +16,12 @@ class CustomerIn(BaseModel):
     currency: str = "usd"
 
 
+class CustomerOut(ORM):
+    id: int
+    name: str
+    email: str
+    reseller_id: Optional[int]
+    credit_balance_cents: int
+    currency: str
+
+
