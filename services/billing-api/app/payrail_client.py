@@ -53,3 +53,21 @@ class PayRailV1Client:
         if idempotency_key:
             headers["Idempotency-Key"] = idempotency_key
         return headers
+
+    def _post(self, path: str, body: dict, idempotency_key: Optional[str] = None) -> dict:
+        try:
+            resp = httpx.post(
+                f"{self.base_url}{path}",
+                json=body,
+                headers=self._headers(idempotency_key),
+                timeout=self.timeout,
+            )
+        except httpx.HTTPError as exc:
+            raise PayRailError(f"PayRail unreachable: {exc}") from exc
+        if resp.status_code >= 500:
+            raise PayRailError("PayRail server error", status=resp.status_code)
+        data = resp.json()
+        if resp.status_code >= 400 and data.get("error", {}).get("code") not in DECLINE_CODES:
+            err = data.get("error", {})
+            raise PayRailError(err.get("message", "PayRail request failed"), err.get("code"), resp.status_code)
+        return data
