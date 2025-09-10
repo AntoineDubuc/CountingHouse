@@ -25,3 +25,9 @@ Every month Finance spends about 20 hours fixing the revenue file before it goes
 
 Credit notes are entered by hand through the API by Finance. Add rules for common cases (service outages, downgrades).
 
+## 4. Smarter dunning retry timing
+
+- **Opened:** September 2025 by mia.l · **Labels:** payments, revenue · **Owner:** unassigned
+
+Retries happen on fixed days (1, 3, 7, 14). Retrying soft declines around paydays should recover more failed payments.
+
