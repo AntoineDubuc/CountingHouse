@@ -10,3 +10,10 @@ from app.schemas import CardIn, CustomerIn, CustomerOut, InvoiceOut, PaymentMeth
 router = APIRouter(prefix="/customers", tags=["customers"])
 
 
+def _get_customer(session: Session, customer_id: int) -> Customer:
+    customer = session.get(Customer, customer_id)
+    if customer is None:
+        raise HTTPException(404, "customer not found")
+    return customer
+
+
