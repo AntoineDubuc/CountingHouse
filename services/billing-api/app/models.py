@@ -51,3 +51,19 @@ class Customer(Base):
     payment_methods: Mapped[list["PaymentMethod"]] = relationship(back_populates="customer")
 
 
+class PaymentMethod(Base):
+    __tablename__ = "payment_methods"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    customer_id: Mapped[int] = mapped_column(ForeignKey("customers.id"), index=True)
+    # Token issued by PayRail v1 (/v1/tokens). Format: tok_v1_<hex>.
+    payrail_v1_token: Mapped[str] = mapped_column(String(64))
+    brand: Mapped[str] = mapped_column(String(20))
+    last4: Mapped[str] = mapped_column(String(4))
+    exp_month: Mapped[int] = mapped_column(Integer)
+    exp_year: Mapped[int] = mapped_column(Integer)
+    is_default: Mapped[bool] = mapped_column(Boolean, default=True)
+
+    customer: Mapped[Customer] = relationship(back_populates="payment_methods")
+
+
