@@ -30,3 +30,12 @@ def healthz():
     return {"status": "ok"}
 
 
+@app.get("/login/{token}")
+def login(token: str):
+    if auth.read_token(token) is None:
+        raise HTTPException(401, "link expired")
+    response = RedirectResponse("/invoices", status_code=303)
+    response.set_cookie(auth.COOKIE_NAME, token, httponly=True, secure=True, samesite="lax")
+    return response
+
+
