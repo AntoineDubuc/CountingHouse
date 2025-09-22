@@ -27,3 +27,20 @@ class BillingClient:
 
     def customer(self, customer_id: int) -> dict:
         return self._check(self._client.get(f"/customers/{customer_id}"))
+
+    def invoices(self, customer_id: int) -> list[dict]:
+        return self._check(self._client.get(f"/customers/{customer_id}/invoices"))
+
+    def invoice(self, invoice_id: int) -> dict:
+        return self._check(self._client.get(f"/invoices/{invoice_id}"))
+
+    def pay(self, invoice_id: int) -> dict:
+        return self._check(self._client.post(f"/invoices/{invoice_id}/pay"))
+
+    def payment_method(self, customer_id: int) -> Optional[dict]:
+        try:
+            return self._check(self._client.get(f"/customers/{customer_id}/payment-method"))
+        except BillingError as exc:
+            if exc.status == 404:
+                return None
+            raise
