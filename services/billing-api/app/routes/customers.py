@@ -17,3 +17,11 @@ def _get_customer(session: Session, customer_id: int) -> Customer:
     return customer
 
 
+@router.post("", response_model=CustomerOut, status_code=201)
+def create_customer(body: CustomerIn, session: Session = Depends(get_session)):
+    customer = Customer(**body.model_dump())
+    session.add(customer)
+    session.commit()
+    return customer
+
+
