@@ -54,3 +54,8 @@ def test_invoice_list_shows_balance(client):
     assert "98.00 USD" in resp.text
 
 
+def test_pay_success_redirects(client):
+    resp = client().post("/invoices/5/pay", follow_redirects=False)
+    assert resp.status_code == 303
+
+
