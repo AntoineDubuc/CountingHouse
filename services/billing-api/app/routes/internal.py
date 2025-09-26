@@ -15,3 +15,11 @@ from app.payrail_client import PayRailV1Client, get_payrail
 from app.schemas import BillingRunIn, RetryResultIn
 
 
+def require_internal(x_internal_token: str = Header(default="")) -> None:
+    if x_internal_token != settings.internal_token:
+        raise HTTPException(401, "internal endpoint")
+
+
+router = APIRouter(prefix="/internal", tags=["internal"], dependencies=[Depends(require_internal)])
+
+
