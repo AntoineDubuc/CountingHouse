@@ -9,3 +9,8 @@ def test_signature_round_trip():
     assert verify("whsec_test", body, header)
 
 
+def test_wrong_secret_fails():
+    body = b'{"id":"evt_1"}'
+    assert not verify("whsec_other", body, sign("whsec_test", body))
+
+
