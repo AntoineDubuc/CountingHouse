@@ -25,3 +25,17 @@ def _payment_dict(payment: Optional[Payment]) -> Optional[dict]:
     }
 
 
+def publish_invoice_event(event_type: str, invoice: Invoice, payment: Optional[Payment] = None) -> None:
+    customer = invoice.customer
+    if not customer.reseller_id or not settings.partner_webhooks_url:
+        return
+    body = {
+        "type": event_type,
+        "reseller_id": customer.reseller_id,
+        "invoice": {
+            "id": invoice.id,
+            "number": invoice.number,
+            "status": invoice.status,
+            "customer_id": customer.id,
+            "customer_name": customer.name,
+            "total_cents": invoice.total_cents,
