@@ -31,3 +31,9 @@ Credit notes are entered by hand through the API by Finance. Add rules for commo
 
 Retries happen on fixed days (1, 3, 7, 14). Retrying soft declines around paydays should recover more failed payments.
 
+## 5. Database backups have never been test-restored
+
+- **Opened:** October 2025 by owen.b · **Labels:** ops, risk · **Owner:** owen.b
+
+We take nightly `pg_dump`s (`deploy/backup.sh`) but have never restored one. We don't know if they work or how long a restore takes.
+
