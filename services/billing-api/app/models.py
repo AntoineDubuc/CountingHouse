@@ -67,3 +67,17 @@ class PaymentMethod(Base):
     customer: Mapped[Customer] = relationship(back_populates="payment_methods")
 
 
+class Plan(Base):
+    __tablename__ = "plans"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(50), unique=True)
+    name: Mapped[str] = mapped_column(String(200))
+    interval: Mapped[str] = mapped_column(String(10))  # "month" | "year"
+    unit_amount_cents: Mapped[int] = mapped_column(Integer)
+    currency: Mapped[str] = mapped_column(String(3), default="usd")
+    minimum_charge_cents: Mapped[int] = mapped_column(Integer, default=0)
+    trial_days: Mapped[int] = mapped_column(Integer, default=0)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
