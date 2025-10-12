@@ -81,3 +81,15 @@ class Plan(Base):
     active: Mapped[bool] = mapped_column(Boolean, default=True)
 
 
+class Coupon(Base):
+    __tablename__ = "coupons"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(50), unique=True)
+    percent_off: Mapped[Optional[float]] = mapped_column(Numeric(5, 2))
+    amount_off_cents: Mapped[Optional[int]] = mapped_column(Integer)
+    duration: Mapped[str] = mapped_column(String(10))  # "once" | "repeating" | "forever"
+    duration_in_months: Mapped[Optional[int]] = mapped_column(Integer)
+    applies_to_annual: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
