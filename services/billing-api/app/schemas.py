@@ -25,3 +25,10 @@ class CustomerOut(ORM):
     currency: str
 
 
+class CardIn(BaseModel):
+    card_number: str
+    exp_month: int
+    exp_year: int
+    cvc: str
+
+

@@ -53,3 +53,7 @@ def add_interval(start: date, interval: str) -> date:
     return date(year, month, day)
 
 
+def round_half_up(value: float) -> int:
+    return int(value + 0.5) if value >= 0 else -int(-value + 0.5)
+
+
