@@ -93,3 +93,21 @@ class Coupon(Base):
     applies_to_annual: Mapped[bool] = mapped_column(Boolean, default=True)
 
 
+class Subscription(Base):
+    __tablename__ = "subscriptions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    customer_id: Mapped[int] = mapped_column(ForeignKey("customers.id"), index=True)
+    plan_id: Mapped[int] = mapped_column(ForeignKey("plans.id"))
+    coupon_id: Mapped[Optional[int]] = mapped_column(ForeignKey("coupons.id"))
+    status: Mapped[str] = mapped_column(String(20), default="active")
+    quantity: Mapped[int] = mapped_column(Integer, default=1)
+    current_period_start: Mapped[date] = mapped_column(Date)
+    current_period_end: Mapped[date] = mapped_column(Date)
+    trial_end: Mapped[Optional[date]] = mapped_column(Date)
+    coupon_months_used: Mapped[int] = mapped_column(Integer, default=0)
+    cancel_at_period_end: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Set when the plan changes mid-period; consumed by the next billing run.
+    pending_plan_id: Mapped[Optional[int]] = mapped_column(ForeignKey("plans.id"))
+    plan_changed_on: Mapped[Optional[date]] = mapped_column(Date)
+    previous_quantity: Mapped[Optional[int]] = mapped_column(Integer)

@@ -26,3 +26,9 @@ SELECT
     p.refunded_cents
 FROM invoices i
 JOIN customers c ON c.id = i.customer_id
+JOIN payments p ON p.invoice_id = i.id AND p.status IN ('succeeded', 'refunded')
+WHERE i.status = 'paid'
+  AND i.paid_at >= %(period_start)s
+  AND i.paid_at <  %(period_end)s
+ORDER BY i.paid_at;
+
