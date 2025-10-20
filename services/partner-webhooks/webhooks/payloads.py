@@ -19,3 +19,17 @@ EVENT_TYPES = {
 }
 
 
+def build_payment_block(payment: Optional[dict]) -> Optional[dict]:
+    if not payment:
+        return None
+    return {
+        "amount": payment["amount_cents"],
+        "currency": payment["currency"],
+        "status": payment["status"],
+        "attempt": payment["attempt_number"],
+        "payrail_charge_id": payment["payrail_v1_charge_id"],
+        "payrail_status": payment["payrail_v1_status"],
+        "failure_code": payment.get("failure_code"),
+    }
+
+
