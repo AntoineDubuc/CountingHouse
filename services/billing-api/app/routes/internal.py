@@ -23,3 +23,17 @@ def require_internal(x_internal_token: str = Header(default="")) -> None:
 router = APIRouter(prefix="/internal", tags=["internal"], dependencies=[Depends(require_internal)])
 
 
+@router.post("/billing-run")
+def billing_run(
+    body: BillingRunIn,
+    session: Session = Depends(get_session),
+    payrail: PayRailV1Client = Depends(get_payrail),
+):
+    due = session.scalars(
+        select(Subscription).where(
+            Subscription.status.in_(("active", "trialing")),
+            Subscription.current_period_end <= body.run_date,
+        )
+    ).all()
+    created, charged, failed = 0, 0, 0
+    for sub in due:
