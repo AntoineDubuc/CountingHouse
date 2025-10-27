@@ -29,3 +29,10 @@ EVENT = {
 }
 
 
+def test_paid_payload_includes_payrail_charge():
+    payload = build_payload(EVENT)
+    assert payload["version"] == "2023-02"
+    assert payload["data"]["payment"]["payrail_charge_id"] == "ch_v1_20260902_ab12cd34"
+    assert payload["data"]["invoice"]["total"] == 9800
+
+
