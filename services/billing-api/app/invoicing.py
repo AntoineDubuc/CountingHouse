@@ -57,3 +57,24 @@ def round_half_up(value: float) -> int:
     return int(value + 0.5) if value >= 0 else -int(-value + 0.5)
 
 
+def build_invoice(
+    sub: Subscription,
+    plan: Plan,
+    period_start: date,
+    period_end: date,
+    customer: Customer,
+    coupon: Optional[Coupon] = None,
+    pending_plan: Optional[Plan] = None,
+    reseller_discount_pct: float = 0.0,
+    tax_exempt: bool = False,
+) -> DraftInvoice:
+    draft = DraftInvoice()
+    period_days = days_in_period(period_start, period_end)
+
+    # Trials: nothing to bill until the trial ends inside this period.
+    if sub.trial_end and sub.trial_end >= period_end:
+        draft.lines.append(DraftLine(f"{plan.name} (trial)", sub.quantity, 0, 0))
+        return draft
+    billable_start = period_start
+    if sub.trial_end and period_start < sub.trial_end < period_end:
+        billable_start = sub.trial_end
