@@ -44,3 +44,8 @@ class BillingClient:
             if exc.status == 404:
                 return None
             raise
+
+    def update_card(self, customer_id: int, card: dict) -> dict:
+        return self._check(self._client.put(f"/customers/{customer_id}/payment-method", json=card))
+
+
