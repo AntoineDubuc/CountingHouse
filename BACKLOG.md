@@ -37,3 +37,9 @@ Retries happen on fixed days (1, 3, 7, 14). Retrying soft declines around payday
 
 We take nightly `pg_dump`s (`deploy/backup.sh`) but have never restored one. We don't know if they work or how long a restore takes.
 
+## 6. Refund audit trail for enterprise contract
+
+- **Opened:** November 2025 by dana.k · **Labels:** compliance, contract · **Owner:** unassigned
+
+A large customer's renewal contract requires an audit trail of who issued each refund and why, in place by their renewal date.
+
