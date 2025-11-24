@@ -49,3 +49,5 @@ class BillingClient:
         return self._check(self._client.put(f"/customers/{customer_id}/payment-method", json=card))
 
 
+def get_billing() -> BillingClient:
+    return BillingClient()
