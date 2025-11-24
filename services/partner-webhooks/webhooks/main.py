@@ -11,3 +11,8 @@ from webhooks.sender import deliver
 app = FastAPI(title="partner-webhooks", version="1.6.0")
 
 
+@app.on_event("startup")
+def create_tables() -> None:
+    Base.metadata.create_all(engine, tables=[Delivery.__table__])
+
+

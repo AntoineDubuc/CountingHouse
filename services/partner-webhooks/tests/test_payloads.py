@@ -36,3 +36,8 @@ def test_paid_payload_includes_payrail_charge():
     assert payload["data"]["invoice"]["total"] == 9800
 
 
+def test_payload_without_payment():
+    payload = build_payload({**EVENT, "type": "invoice.finalized", "payment": None})
+    assert payload["data"]["payment"] is None
+
+
