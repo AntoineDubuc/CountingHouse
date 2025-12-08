@@ -19,3 +19,10 @@ def _plan_by_code(session: Session, code: str) -> Plan:
     return plan
 
 
+def _get_subscription(session: Session, subscription_id: int) -> Subscription:
+    sub = session.get(Subscription, subscription_id)
+    if sub is None:
+        raise HTTPException(404, "subscription not found")
+    return sub
+
+
