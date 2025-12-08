@@ -33,3 +33,17 @@ def build_payment_block(payment: Optional[dict]) -> Optional[dict]:
     }
 
 
+def build_payload(event: dict) -> dict:
+    if event["type"] not in EVENT_TYPES:
+        raise ValueError(f"unknown event type {event['type']}")
+    invoice = event["invoice"]
+    return {
+        "id": f"evt_{uuid.uuid4().hex}",
+        "type": event["type"],
+        "version": config.PAYLOAD_VERSION,
+        "created": datetime.now(timezone.utc).isoformat(),
+        "data": {
+            "invoice": {
+                "number": invoice["number"],
+                "status": invoice["status"],
+                "customer_id": invoice["customer_id"],
