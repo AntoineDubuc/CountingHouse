@@ -43,3 +43,9 @@ We take nightly `pg_dump`s (`deploy/backup.sh`) but have never restored one. We 
 
 A large customer's renewal contract requires an audit trail of who issued each refund and why, in place by their renewal date.
 
+## 7. Upgrade PostgreSQL 15 → 17
+
+- **Opened:** December 2025 by owen.b · **Labels:** ops, tech-debt · **Owner:** unassigned
+
+PostgreSQL 15 community support ends November 2027.
+
