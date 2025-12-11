@@ -78,3 +78,17 @@ def build_invoice(
     billable_start = period_start
     if sub.trial_end and period_start < sub.trial_end < period_end:
         billable_start = sub.trial_end
+
+    # Plan change mid-period: credit unused time on the old plan, charge the
+    # remainder on the new one. Upgrades prorate; downgrades take effect at
+    # period end unless the old plan was annual.
+    if pending_plan and sub.plan_changed_on and period_start <= sub.plan_changed_on < period_end:
+        used_days = (sub.plan_changed_on - billable_start).days
+        remaining_days = period_days - used_days - (billable_start - period_start).days
+        is_upgrade = pending_plan.unit_amount_cents > plan.unit_amount_cents
+        if is_upgrade or plan.interval == "year":
+            old_qty = sub.previous_quantity or sub.quantity
+            unused = round_half_up(plan.unit_amount_cents * old_qty * remaining_days / period_days)
+            draft.lines.append(
+                DraftLine(f"Unused time on {plan.name}", old_qty, -plan.unit_amount_cents, -unused, proration=True)
+            )
