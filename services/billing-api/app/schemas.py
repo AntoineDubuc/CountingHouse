@@ -32,3 +32,11 @@ class CardIn(BaseModel):
     cvc: str
 
 
+class PaymentMethodOut(ORM):
+    id: int
+    brand: str
+    last4: str
+    exp_month: int
+    exp_year: int
+
+
