@@ -9,3 +9,7 @@ from app.models import DunningState, Invoice, Payment, PaymentMethod
 from app.payrail_client import PayRailError, PayRailV1Client
 
 
+class NoPaymentMethod(Exception):
+    pass
+
+
