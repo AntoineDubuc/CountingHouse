@@ -111,3 +111,10 @@ class Subscription(Base):
     pending_plan_id: Mapped[Optional[int]] = mapped_column(ForeignKey("plans.id"))
     plan_changed_on: Mapped[Optional[date]] = mapped_column(Date)
     previous_quantity: Mapped[Optional[int]] = mapped_column(Integer)
+
+    customer: Mapped[Customer] = relationship()
+    plan: Mapped[Plan] = relationship(foreign_keys=[plan_id])
+    pending_plan: Mapped[Optional[Plan]] = relationship(foreign_keys=[pending_plan_id])
+    coupon: Mapped[Optional[Coupon]] = relationship()
+
+

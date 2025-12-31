@@ -32,3 +32,11 @@ WHERE i.status = 'paid'
   AND i.paid_at <  %(period_end)s
 ORDER BY i.paid_at;
 
+-- name: annual_invoices_in_service
+-- Annual invoices paid earlier whose service period overlaps this month.
+-- Needed for deferred revenue recognition.
+SELECT
+    i.id                 AS invoice_id,
+    i.number             AS invoice_number,
+    i.customer_id,
+    i.currency,
