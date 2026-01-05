@@ -39,3 +39,19 @@ def publish_invoice_event(event_type: str, invoice: Invoice, payment: Optional[P
             "customer_id": customer.id,
             "customer_name": customer.name,
             "total_cents": invoice.total_cents,
+            "currency": invoice.currency,
+            "period_start": invoice.period_start.isoformat(),
+            "period_end": invoice.period_end.isoformat(),
+        },
+        "payment": _payment_dict(payment),
+    }
+    try:
+        httpx.post(
+            f"{settings.partner_webhooks_url}/internal/events",
+            json=body,
+            headers={"X-Internal-Token": settings.internal_token},
+            timeout=5.0,
+        )
+    except httpx.HTTPError:
+        # Best effort. Resellers can reconcile from the monthly statement.
+        log.warning("could not publish %s for invoice %s", event_type, invoice.number)
