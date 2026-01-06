@@ -25,3 +25,8 @@ def create_customer(body: CustomerIn, session: Session = Depends(get_session)):
     return customer
 
 
+@router.get("/{customer_id}", response_model=CustomerOut)
+def get_customer(customer_id: int, session: Session = Depends(get_session)):
+    return _get_customer(session, customer_id)
+
+
