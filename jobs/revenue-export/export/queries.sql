@@ -40,3 +40,11 @@ SELECT
     i.number             AS invoice_number,
     i.customer_id,
     i.currency,
+    i.subtotal_cents,
+    i.discount_cents,
+    i.total_cents,
+    i.tax_cents,
+    i.period_start,
+    i.period_end,
+    p.payrail_v1_charge_id
+FROM invoices i
