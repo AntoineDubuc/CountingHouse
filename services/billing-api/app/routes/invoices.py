@@ -20,3 +20,8 @@ def _get_invoice(session: Session, invoice_id: int) -> Invoice:
     return invoice
 
 
+@router.get("/{invoice_id}", response_model=InvoiceOut)
+def get_invoice(invoice_id: int, session: Session = Depends(get_session)):
+    return _get_invoice(session, invoice_id)
+
+
