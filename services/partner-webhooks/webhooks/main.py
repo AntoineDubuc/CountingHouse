@@ -16,3 +16,8 @@ def create_tables() -> None:
     Base.metadata.create_all(engine, tables=[Delivery.__table__])
 
 
+@app.get("/healthz")
+def healthz():
+    return {"status": "ok"}
+
+
