@@ -37,3 +37,21 @@ def billing_run(
     ).all()
     created, charged, failed = 0, 0, 0
     for sub in due:
+        invoice = invoice_subscription(session, sub)
+        session.flush()
+        invoice.status = "open"
+        created += 1
+        if body.charge:
+            try:
+                payment = charge_invoice(session, invoice, payrail, source="billing_run")
+            except NoPaymentMethod:
+                failed += 1
+                continue
+            if payment.status == "succeeded":
+                charged += 1
+            else:
+                failed += 1
+    session.commit()
+    return {"invoices_created": created, "charged": charged, "failed": failed}
+
+
