@@ -30,3 +30,12 @@ def get_customer(customer_id: int, session: Session = Depends(get_session)):
     return _get_customer(session, customer_id)
 
 
+@router.get("/{customer_id}/invoices", response_model=list[InvoiceOut])
+def list_invoices(customer_id: int, status: str | None = None, session: Session = Depends(get_session)):
+    _get_customer(session, customer_id)
+    query = select(Invoice).where(Invoice.customer_id == customer_id)
+    if status:
+        query = query.where(Invoice.status == status)
+    return session.scalars(query.order_by(Invoice.period_start.desc())).all()
+
+
