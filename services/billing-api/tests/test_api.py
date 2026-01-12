@@ -9,3 +9,7 @@ def test_create_and_get_customer(client):
     assert client.get(f"/customers/{customer_id}").json()["name"] == "Acme Dental"
 
 
+def test_create_plan_rejects_duplicate_code(client):
+    body = {"code": "starter-m", "name": "Starter", "interval": "month", "unit_amount_cents": 4900}
+    assert client.post("/plans", json=body).status_code == 201
+    assert client.post("/plans", json=body).status_code == 409
