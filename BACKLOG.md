@@ -49,3 +49,9 @@ A large customer's renewal contract requires an audit trail of who issued each r
 
 PostgreSQL 15 community support ends November 2027.
 
+## 8. Refactor build_invoice()
+
+- **Opened:** January 2026 by raj.p · **Labels:** tech-debt · **Owner:** unassigned
+
+`services/billing-api/app/invoicing.py:build_invoice` has a branch for every pricing rule since 2022. Hard to change safely, thin tests.
+
