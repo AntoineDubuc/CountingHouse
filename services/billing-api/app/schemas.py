@@ -40,3 +40,13 @@ class PaymentMethodOut(ORM):
     exp_year: int
 
 
+class PlanIn(BaseModel):
+    code: str
+    name: str
+    interval: str = Field(pattern="^(month|year)$")
+    unit_amount_cents: int = Field(ge=0)
+    currency: str = "usd"
+    minimum_charge_cents: int = 0
+    trial_days: int = 0
+
+
