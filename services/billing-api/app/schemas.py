@@ -50,3 +50,12 @@ class PlanIn(BaseModel):
     trial_days: int = 0
 
 
+class PlanOut(ORM):
+    id: int
+    code: str
+    name: str
+    interval: str
+    unit_amount_cents: int
+    currency: str
+
+
