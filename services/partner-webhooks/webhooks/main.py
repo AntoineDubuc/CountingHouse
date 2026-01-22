@@ -21,3 +21,19 @@ def healthz():
     return {"status": "ok"}
 
 
+@app.post("/internal/events", status_code=202)
+def receive_event(event: dict, x_internal_token: str = Header(default=""), session: Session = Depends(get_session)):
+    if x_internal_token != config.INTERNAL_TOKEN:
+        raise HTTPException(401, "internal endpoint")
+    reseller = session.get(ResellerEndpoint, event.get("reseller_id"))
+    if reseller is None:
+        raise HTTPException(404, "unknown reseller")
+    try:
+        payload = build_payload(event)
+    except (KeyError, ValueError) as exc:
+        raise HTTPException(422, f"bad event: {exc}")
+    delivery = deliver(session, reseller, event["type"], payload)
+    session.commit()
+    return {"delivery_id": delivery.id, "status": delivery.status}
+
+
