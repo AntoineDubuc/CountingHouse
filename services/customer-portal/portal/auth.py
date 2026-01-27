@@ -14,3 +14,7 @@ from portal import config
 COOKIE_NAME = "portal_session"
 
 
+def _mac(message: bytes) -> str:
+    return hmac.new(config.SESSION_SECRET.encode(), message, hashlib.sha256).hexdigest()
+
+
