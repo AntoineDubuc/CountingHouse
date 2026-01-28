@@ -55,3 +55,17 @@ def billing_run(
     return {"invoices_created": created, "charged": charged, "failed": failed}
 
 
+@router.get("/dunning/candidates")
+def dunning_candidates(session: Session = Depends(get_session)):
+    """Open invoices with a failed payment and an open dunning state.
+
+    Includes the PayRail v1 payment token so dunning-worker can retry the
+    charge itself.
+    """
+    rows = session.execute(
+        select(Invoice, DunningState)
+        .join(DunningState, DunningState.invoice_id == Invoice.id)
+        .where(Invoice.status == "open", DunningState.closed.is_(False))
+    ).all()
+    out = []
+    for invoice, state in rows:
