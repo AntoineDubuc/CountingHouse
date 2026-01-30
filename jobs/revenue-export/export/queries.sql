@@ -48,3 +48,9 @@ SELECT
     i.period_end,
     p.payrail_v1_charge_id
 FROM invoices i
+JOIN payments p ON p.invoice_id = i.id AND p.status = 'succeeded'
+WHERE i.status = 'paid'
+  AND i.service_interval = 'year'
+  AND i.period_start < %(period_end)s
+  AND i.period_end   > %(period_start)s;
+

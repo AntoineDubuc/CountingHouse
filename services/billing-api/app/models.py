@@ -140,3 +140,9 @@ class Invoice(Base):
     due_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
     paid_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
     voided_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
+
+    customer: Mapped[Customer] = relationship()
+    lines: Mapped[list["InvoiceLine"]] = relationship(back_populates="invoice", cascade="all, delete-orphan")
+    payments: Mapped[list["Payment"]] = relationship(back_populates="invoice")
+
+
