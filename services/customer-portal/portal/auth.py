@@ -18,3 +18,9 @@ def _mac(message: bytes) -> str:
     return hmac.new(config.SESSION_SECRET.encode(), message, hashlib.sha256).hexdigest()
 
 
+def make_token(customer_id: int, ttl: Optional[int] = None) -> str:
+    expires = int(time.time()) + (ttl or config.LINK_TTL_SECONDS)
+    message = base64.urlsafe_b64encode(f"{customer_id}:{expires}".encode())
+    return f"{message.decode()}.{_mac(message)}"
+
+
