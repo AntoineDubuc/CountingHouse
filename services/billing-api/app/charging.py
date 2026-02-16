@@ -13,3 +13,11 @@ class NoPaymentMethod(Exception):
     pass
 
 
+def default_payment_method(session: Session, customer_id: int) -> Optional[PaymentMethod]:
+    return session.scalar(
+        select(PaymentMethod)
+        .where(PaymentMethod.customer_id == customer_id, PaymentMethod.is_default.is_(True))
+        .order_by(PaymentMethod.id.desc())
+    )
+
+
