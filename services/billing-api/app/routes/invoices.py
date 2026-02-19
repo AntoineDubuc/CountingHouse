@@ -25,3 +25,15 @@ def get_invoice(invoice_id: int, session: Session = Depends(get_session)):
     return _get_invoice(session, invoice_id)
 
 
+@router.post("/{invoice_id}/finalize", response_model=InvoiceOut)
+def finalize_invoice(invoice_id: int, session: Session = Depends(get_session)):
+    invoice = _get_invoice(session, invoice_id)
+    if invoice.status != "draft":
+        raise HTTPException(409, f"invoice is {invoice.status}")
+    invoice.status = "open"
+    invoice.issued_at = datetime.utcnow()
+    publish_invoice_event("invoice.finalized", invoice)
+    session.commit()
+    return invoice
+
+
