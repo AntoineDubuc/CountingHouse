@@ -21,3 +21,9 @@ def default_payment_method(session: Session, customer_id: int) -> Optional[Payme
     )
 
 
+def mark_paid(invoice: Invoice, payment: Payment) -> None:
+    invoice.status = "paid"
+    invoice.paid_at = datetime.utcnow()
+    publish_invoice_event("invoice.paid", invoice, payment)
+
+
