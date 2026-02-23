@@ -39,3 +39,13 @@ def login(token: str):
     return response
 
 
+@app.get("/invoices", response_class=HTMLResponse)
+def invoices(request: Request, customer_id: int = Depends(current_customer), billing: BillingClient = Depends(get_billing)):
+    customer = billing.customer(customer_id)
+    rows = billing.invoices(customer_id)
+    open_total = sum(i["total_cents"] for i in rows if i["status"] == "open")
+    return templates.TemplateResponse(
+        request, "invoices.html", {"customer": customer, "invoices": rows, "open_total": open_total}
+    )
+
+
