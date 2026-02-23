@@ -59,3 +59,11 @@ class PlanOut(ORM):
     currency: str
 
 
+class SubscriptionIn(BaseModel):
+    customer_id: int
+    plan_code: str
+    quantity: int = Field(default=1, ge=1)
+    coupon_code: Optional[str] = None
+    start_on: Optional[date] = None
+
+
