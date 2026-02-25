@@ -37,3 +37,15 @@ def finalize_invoice(invoice_id: int, session: Session = Depends(get_session)):
     return invoice
 
 
+@router.post("/{invoice_id}/void", response_model=InvoiceOut)
+def void_invoice(invoice_id: int, session: Session = Depends(get_session)):
+    invoice = _get_invoice(session, invoice_id)
+    if invoice.status not in ("draft", "open"):
+        raise HTTPException(409, f"cannot void a {invoice.status} invoice")
+    invoice.status = "void"
+    invoice.voided_at = datetime.utcnow()
+    publish_invoice_event("invoice.voided", invoice)
+    session.commit()
+    return invoice
+
+
