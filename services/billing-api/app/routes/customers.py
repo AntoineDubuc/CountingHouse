@@ -39,3 +39,15 @@ def list_invoices(customer_id: int, status: str | None = None, session: Session 
     return session.scalars(query.order_by(Invoice.period_start.desc())).all()
 
 
+@router.get("/{customer_id}/payment-method", response_model=PaymentMethodOut)
+def get_payment_method(customer_id: int, session: Session = Depends(get_session)):
+    method = session.scalar(
+        select(PaymentMethod)
+        .where(PaymentMethod.customer_id == customer_id, PaymentMethod.is_default.is_(True))
+        .order_by(PaymentMethod.id.desc())
+    )
+    if method is None:
+        raise HTTPException(404, "no payment method on file")
+    return method
+
+
