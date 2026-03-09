@@ -62,3 +62,8 @@ SELECT
     l.amount_cents,
     l.kind
 FROM invoice_lines l
+JOIN invoices i ON i.id = l.invoice_id
+WHERE l.proration = TRUE
+  AND i.paid_at >= %(period_start)s
+  AND i.paid_at <  %(period_end)s;
+

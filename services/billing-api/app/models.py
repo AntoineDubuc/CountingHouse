@@ -161,3 +161,23 @@ class InvoiceLine(Base):
     invoice: Mapped[Invoice] = relationship(back_populates="lines")
 
 
+class Payment(Base):
+    __tablename__ = "payments"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    invoice_id: Mapped[int] = mapped_column(ForeignKey("invoices.id"), index=True)
+    amount_cents: Mapped[int] = mapped_column(Integer)
+    currency: Mapped[str] = mapped_column(String(3), default="usd")
+    status: Mapped[str] = mapped_column(String(20))  # "succeeded" | "failed" | "refunded"
+    attempt_number: Mapped[int] = mapped_column(Integer, default=1)
+    attempted_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    # PayRail v1 charge id. Format: ch_v1_<YYYYMMDD settlement date>_<8 hex>.
+    payrail_v1_charge_id: Mapped[Optional[str]] = mapped_column(String(64), index=True)
+    payrail_v1_status: Mapped[Optional[str]] = mapped_column(String(30))
+    failure_code: Mapped[Optional[str]] = mapped_column(String(50))
+    refunded_cents: Mapped[int] = mapped_column(Integer, default=0)
+    source: Mapped[str] = mapped_column(String(20), default="portal")  # "portal" | "billing_run" | "dunning"
+
+    invoice: Mapped[Invoice] = relationship(back_populates="payments")
+
+
