@@ -20,3 +20,9 @@ engine = create_engine(settings.database_url, **_engine_args(settings.database_u
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
+def get_session() -> Iterator[Session]:
+    session = SessionLocal()
+    try:
+        yield session
+    finally:
+        session.close()
