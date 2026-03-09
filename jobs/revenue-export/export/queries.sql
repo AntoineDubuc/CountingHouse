@@ -54,3 +54,11 @@ WHERE i.status = 'paid'
   AND i.period_start < %(period_end)s
   AND i.period_end   > %(period_start)s;
 
+-- name: proration_lines
+-- Prorated lines are reported separately so Finance can reconcile upgrades.
+SELECT
+    l.invoice_id,
+    l.description,
+    l.amount_cents,
+    l.kind
+FROM invoice_lines l
