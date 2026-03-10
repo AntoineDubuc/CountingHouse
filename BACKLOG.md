@@ -55,3 +55,9 @@ PostgreSQL 15 community support ends November 2027.
 
 `services/billing-api/app/invoicing.py:build_invoice` has a branch for every pricing rule since 2022. Hard to change safely, thin tests.
 
+## 9. Retry failed reseller webhook deliveries
+
+- **Opened:** March 2026 by mia.l · **Labels:** partners · **Owner:** unassigned
+
+Deliveries are attempted once. Two resellers have reported missing `invoice.paid` events.
+
