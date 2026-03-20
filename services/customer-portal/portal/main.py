@@ -49,3 +49,18 @@ def invoices(request: Request, customer_id: int = Depends(current_customer), bil
     )
 
 
+@app.get("/invoices/{invoice_id}", response_class=HTMLResponse)
+def invoice_detail(
+    request: Request,
+    invoice_id: int,
+    customer_id: int = Depends(current_customer),
+    billing: BillingClient = Depends(get_billing),
+):
+    invoice = billing.invoice(invoice_id)
+    if invoice["customer_id"] != customer_id:
+        raise HTTPException(404, "invoice not found")
+    return templates.TemplateResponse(
+        request, "invoice.html", {"invoice": invoice, "card": billing.payment_method(customer_id), "error": None}
+    )
+
+
