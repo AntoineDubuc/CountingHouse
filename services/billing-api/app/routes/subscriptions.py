@@ -26,3 +26,17 @@ def _get_subscription(session: Session, subscription_id: int) -> Subscription:
     return sub
 
 
+@router.post("", response_model=SubscriptionOut, status_code=201)
+def create_subscription(body: SubscriptionIn, session: Session = Depends(get_session)):
+    if session.get(Customer, body.customer_id) is None:
+        raise HTTPException(404, "customer not found")
+    plan = _plan_by_code(session, body.plan_code)
+    coupon = None
+    if body.coupon_code:
+        coupon = session.scalar(select(Coupon).where(Coupon.code == body.coupon_code))
+        if coupon is None:
+            raise HTTPException(404, "coupon not found")
+    start = body.start_on or date.today()
+    sub = Subscription(
+        customer_id=body.customer_id,
+        plan_id=plan.id,
