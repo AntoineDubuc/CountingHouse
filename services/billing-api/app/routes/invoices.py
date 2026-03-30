@@ -49,3 +49,20 @@ def void_invoice(invoice_id: int, session: Session = Depends(get_session)):
     return invoice
 
 
+@router.post("/{invoice_id}/pay", response_model=PaymentOut)
+def pay_invoice(
+    invoice_id: int,
+    session: Session = Depends(get_session),
+    payrail: PayRailV1Client = Depends(get_payrail),
+):
+    invoice = _get_invoice(session, invoice_id)
+    try:
+        payment = charge_invoice(session, invoice, payrail, source="portal")
+    except NoPaymentMethod:
+        raise HTTPException(409, "no payment method on file")
+    except ValueError as exc:
+        raise HTTPException(409, str(exc))
+    session.commit()
+    return payment
+
+
