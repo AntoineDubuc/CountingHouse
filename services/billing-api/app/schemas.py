@@ -67,3 +67,15 @@ class SubscriptionIn(BaseModel):
     start_on: Optional[date] = None
 
 
+class SubscriptionOut(ORM):
+    id: int
+    customer_id: int
+    plan_id: int
+    status: str
+    quantity: int
+    current_period_start: date
+    current_period_end: date
+    trial_end: Optional[date]
+    cancel_at_period_end: bool
+
+
