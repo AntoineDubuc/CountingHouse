@@ -41,3 +41,6 @@ def test_payload_without_payment():
     assert payload["data"]["payment"] is None
 
 
+def test_unknown_event_type_rejected():
+    with pytest.raises(ValueError):
+        build_payload({**EVENT, "type": "invoice.exploded"})
