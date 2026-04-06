@@ -79,3 +79,9 @@ class SubscriptionOut(ORM):
     cancel_at_period_end: bool
 
 
+class ChangePlanIn(BaseModel):
+    plan_code: Optional[str] = None
+    quantity: Optional[int] = Field(default=None, ge=1)
+    effective_on: Optional[date] = None
+
+
