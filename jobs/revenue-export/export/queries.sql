@@ -67,3 +67,15 @@ WHERE l.proration = TRUE
   AND i.paid_at >= %(period_start)s
   AND i.paid_at <  %(period_end)s;
 
+-- name: credit_notes
+SELECT
+    n.invoice_id,
+    i.number             AS invoice_number,
+    n.amount_cents,
+    n.reason,
+    n.created_at
+FROM credit_notes n
+JOIN invoices i ON i.id = n.invoice_id
+WHERE n.created_at >= %(period_start)s
+  AND n.created_at <  %(period_end)s;
+
