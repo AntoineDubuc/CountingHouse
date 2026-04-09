@@ -37,3 +37,13 @@ def receive_event(event: dict, x_internal_token: str = Header(default=""), sessi
     return {"delivery_id": delivery.id, "status": delivery.status}
 
 
+@app.get("/deliveries")
+def list_deliveries(reseller_id: int, status: str | None = None, session: Session = Depends(get_session)):
+    query = select(Delivery).where(Delivery.reseller_id == reseller_id)
+    if status:
+        query = query.where(Delivery.status == status)
+    rows = session.scalars(query.order_by(Delivery.created_at.desc()).limit(200)).all()
+    return [
+        {"id": d.id, "event_type": d.event_type, "status": d.status, "response_code": d.response_code}
+        for d in rows
+    ]
