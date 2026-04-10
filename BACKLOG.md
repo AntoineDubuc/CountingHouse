@@ -61,3 +61,7 @@ PostgreSQL 15 community support ends November 2027.
 
 Deliveries are attempted once. Two resellers have reported missing `invoice.paid` events.
 
+## 10. Portal dark mode
+
+- **Opened:** April 2026 by a customer request · **Labels:** portal, nice-to-have · **Owner:** unassigned
+
