@@ -92,3 +92,17 @@ def build_invoice(
             draft.lines.append(
                 DraftLine(f"Unused time on {plan.name}", old_qty, -plan.unit_amount_cents, -unused, proration=True)
             )
+            new_amount = round_half_up(pending_plan.unit_amount_cents * sub.quantity * remaining_days / period_days)
+            if pending_plan.interval != plan.interval:
+                # Monthly -> annual: charge the full annual price from the change date.
+                if pending_plan.interval == "year":
+                    new_amount = pending_plan.unit_amount_cents * sub.quantity
+                else:
+                    new_amount = round_half_up(pending_plan.unit_amount_cents * sub.quantity * remaining_days / 30)
+            draft.lines.append(
+                DraftLine(
+                    f"Remaining time on {pending_plan.name}",
+                    sub.quantity,
+                    pending_plan.unit_amount_cents,
+                    new_amount,
+                    proration=True,
