@@ -17,3 +17,17 @@ from webhooks.signing import sign
 log = logging.getLogger(__name__)
 
 
+def deliver(session: Session, reseller: ResellerEndpoint, event_type: str, payload: dict) -> Delivery:
+    body = json.dumps(payload, separators=(",", ":")).encode()
+    delivery = Delivery(
+        reseller_id=reseller.id,
+        event_type=event_type,
+        event_id=payload["id"],
+        payload=body.decode(),
+    )
+    session.add(delivery)
+    if not reseller.webhook_url or not reseller.webhook_secret:
+        delivery.status = "failed"
+        delivery.error = "reseller has no webhook endpoint configured"
+        return delivery
+    try:
