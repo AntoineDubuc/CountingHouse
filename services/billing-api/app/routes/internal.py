@@ -69,3 +69,24 @@ def dunning_candidates(session: Session = Depends(get_session)):
     ).all()
     out = []
     for invoice, state in rows:
+        method = default_payment_method(session, invoice.customer_id)
+        out.append(
+            {
+                "invoice_id": invoice.id,
+                "invoice_number": invoice.number,
+                "customer_id": invoice.customer_id,
+                "customer_email": invoice.customer.email,
+                "customer_name": invoice.customer.name,
+                "amount_cents": invoice.total_cents,
+                "currency": invoice.currency,
+                "due_at": invoice.due_at.isoformat() if invoice.due_at else None,
+                "attempts": state.attempts,
+                "reminders_sent": state.reminders_sent,
+                "last_attempt_at": state.last_attempt_at.isoformat() if state.last_attempt_at else None,
+                "next_attempt_on": state.next_attempt_on.isoformat() if state.next_attempt_on else None,
+                "payrail_v1_token": method.payrail_v1_token if method else None,
+            }
+        )
+    return out
+
+
