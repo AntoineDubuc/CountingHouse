@@ -15,3 +15,14 @@ def create_tables() -> None:
     Base.metadata.create_all(engine)
 
 
+@app.get("/healthz")
+def healthz():
+    return {"status": "ok"}
+
+
+app.include_router(customers.router)
+app.include_router(plans.router)
+app.include_router(subscriptions.router)
+app.include_router(invoices.router)
+app.include_router(payments.router)
+app.include_router(internal.router)
