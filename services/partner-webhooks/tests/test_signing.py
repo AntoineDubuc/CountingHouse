@@ -14,3 +14,7 @@ def test_wrong_secret_fails():
     assert not verify("whsec_other", body, sign("whsec_test", body))
 
 
+def test_old_signature_rejected():
+    body = b'{"id":"evt_1"}'
+    header = sign("whsec_test", body, timestamp=int(time.time()) - 3600)
+    assert not verify("whsec_test", body, header)
