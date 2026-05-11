@@ -79,3 +79,13 @@ JOIN invoices i ON i.id = n.invoice_id
 WHERE n.created_at >= %(period_start)s
   AND n.created_at <  %(period_end)s;
 
+-- name: uncollectible
+SELECT
+    i.id                 AS invoice_id,
+    i.number             AS invoice_number,
+    i.total_cents,
+    i.currency
+FROM invoices i
+WHERE i.status = 'uncollectible'
+  AND i.due_at >= %(period_start)s
+  AND i.due_at <  %(period_end)s;
