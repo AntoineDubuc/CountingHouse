@@ -106,3 +106,27 @@ def build_invoice(
                     pending_plan.unit_amount_cents,
                     new_amount,
                     proration=True,
+                )
+            )
+            if used_days > 0:
+                used_amount = round_half_up(plan.unit_amount_cents * old_qty * used_days / period_days)
+                draft.lines.append(DraftLine(f"{plan.name} ({used_days} days)", old_qty, plan.unit_amount_cents, used_amount))
+        else:
+            draft.lines.append(
+                DraftLine(plan.name, sub.quantity, plan.unit_amount_cents, plan.unit_amount_cents * sub.quantity)
+            )
+    elif sub.previous_quantity is not None and sub.previous_quantity != sub.quantity and sub.plan_changed_on:
+        # Seat change mid-period.
+        remaining_days = (period_end - sub.plan_changed_on).days
+        delta = sub.quantity - sub.previous_quantity
+        prorated = round_half_up(plan.unit_amount_cents * delta * remaining_days / period_days)
+        draft.lines.append(DraftLine(plan.name, sub.previous_quantity, plan.unit_amount_cents, plan.unit_amount_cents * sub.previous_quantity))
+        if delta > 0:
+            draft.lines.append(DraftLine(f"Additional seats ({delta})", delta, plan.unit_amount_cents, prorated, proration=True))
+        elif plan.interval == "year":
+            draft.lines.append(DraftLine(f"Removed seats ({-delta})", delta, plan.unit_amount_cents, prorated, proration=True))
+    else:
+        amount = plan.unit_amount_cents * sub.quantity
+        if billable_start != period_start:
+            amount = round_half_up(amount * (period_end - billable_start).days / period_days)
+        draft.lines.append(DraftLine(plan.name, sub.quantity, plan.unit_amount_cents, amount, proration=billable_start != period_start))
