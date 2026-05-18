@@ -27,3 +27,17 @@ def mark_paid(invoice: Invoice, payment: Payment) -> None:
     publish_invoice_event("invoice.paid", invoice, payment)
 
 
+def charge_invoice(session: Session, invoice: Invoice, payrail: PayRailV1Client, source: str = "portal") -> Payment:
+    if invoice.status != "open":
+        raise ValueError(f"invoice {invoice.number} is {invoice.status}, not open")
+    if invoice.total_cents == 0:
+        payment = Payment(invoice_id=invoice.id, amount_cents=0, currency=invoice.currency, status="succeeded", source=source)
+        session.add(payment)
+        mark_paid(invoice, payment)
+        return payment
+
+    method = default_payment_method(session, invoice.customer_id)
+    if method is None:
+        raise NoPaymentMethod(f"customer {invoice.customer_id} has no payment method")
+
+    attempt = len(invoice.payments) + 1
