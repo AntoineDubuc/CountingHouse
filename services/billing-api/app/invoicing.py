@@ -130,3 +130,19 @@ def build_invoice(
         if billable_start != period_start:
             amount = round_half_up(amount * (period_end - billable_start).days / period_days)
         draft.lines.append(DraftLine(plan.name, sub.quantity, plan.unit_amount_cents, amount, proration=billable_start != period_start))
+
+    draft.subtotal_cents = sum(line.amount_cents for line in draft.lines)
+
+    # Coupons.
+    if coupon:
+        applies = coupon.applies_to_annual or plan.interval == "month"
+        if coupon.duration == "repeating" and coupon.duration_in_months is not None:
+            applies = applies and sub.coupon_months_used < coupon.duration_in_months
+        elif coupon.duration == "once":
+            applies = applies and sub.coupon_months_used == 0
+        if applies and draft.subtotal_cents > 0:
+            if coupon.percent_off:
+                draft.discount_cents = round_half_up(draft.subtotal_cents * float(coupon.percent_off) / 100)
+            elif coupon.amount_off_cents:
+                draft.discount_cents = min(coupon.amount_off_cents, draft.subtotal_cents)
+            draft.coupon_consumed = True
