@@ -64,3 +64,17 @@ def invoice_detail(
     )
 
 
+@app.post("/invoices/{invoice_id}/pay", response_class=HTMLResponse)
+def pay(
+    request: Request,
+    invoice_id: int,
+    customer_id: int = Depends(current_customer),
+    billing: BillingClient = Depends(get_billing),
+):
+    invoice = billing.invoice(invoice_id)
+    if invoice["customer_id"] != customer_id:
+        raise HTTPException(404, "invoice not found")
+    error = None
+    try:
+        payment = billing.pay(invoice_id)
+        if payment["status"] != "succeeded":
