@@ -51,3 +51,17 @@ def get_payment_method(customer_id: int, session: Session = Depends(get_session)
     return method
 
 
+@router.put("/{customer_id}/payment-method", response_model=PaymentMethodOut)
+def set_payment_method(
+    customer_id: int,
+    card: CardIn,
+    session: Session = Depends(get_session),
+    payrail: PayRailV1Client = Depends(get_payrail),
+):
+    _get_customer(session, customer_id)
+    try:
+        token = payrail.create_token(card.card_number, card.exp_month, card.exp_year, card.cvc)
+    except PayRailError as exc:
+        raise HTTPException(402, f"card rejected: {exc.code or exc}")
+    for existing in session.scalars(select(PaymentMethod).where(PaymentMethod.customer_id == customer_id)):
+        existing.is_default = False
