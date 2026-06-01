@@ -40,3 +40,15 @@ def create_subscription(body: SubscriptionIn, session: Session = Depends(get_ses
     sub = Subscription(
         customer_id=body.customer_id,
         plan_id=plan.id,
+        coupon_id=coupon.id if coupon else None,
+        quantity=body.quantity,
+        current_period_start=start,
+        current_period_end=add_interval(start, plan.interval),
+        trial_end=start + timedelta(days=plan.trial_days) if plan.trial_days else None,
+        status="trialing" if plan.trial_days else "active",
+    )
+    session.add(sub)
+    session.commit()
+    return sub
+
+
