@@ -85,3 +85,11 @@ class ChangePlanIn(BaseModel):
     effective_on: Optional[date] = None
 
 
+class InvoiceLineOut(ORM):
+    description: str
+    quantity: int
+    unit_amount_cents: int
+    amount_cents: int
+    proration: bool
+
+
