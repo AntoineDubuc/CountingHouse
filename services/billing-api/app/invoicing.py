@@ -146,3 +146,18 @@ def build_invoice(
             elif coupon.amount_off_cents:
                 draft.discount_cents = min(coupon.amount_off_cents, draft.subtotal_cents)
             draft.coupon_consumed = True
+
+    # Reseller pricing stacks after coupons, never on prorated credits.
+    if reseller_discount_pct and draft.subtotal_cents > 0:
+        eligible = sum(l.amount_cents for l in draft.lines if l.amount_cents > 0) - draft.discount_cents
+        if eligible > 0:
+            draft.discount_cents += round_half_up(eligible * reseller_discount_pct / 100)
+
+    net = draft.subtotal_cents - draft.discount_cents
+
+    # Minimum charge applies to positive invoices only.
+    if 0 < net < plan.minimum_charge_cents:
+        top_up = plan.minimum_charge_cents - net
+        draft.lines.append(DraftLine("Minimum charge adjustment", 1, top_up, top_up, kind="adjustment"))
+        draft.subtotal_cents += top_up
+        net = plan.minimum_charge_cents
