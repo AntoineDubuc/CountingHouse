@@ -17,3 +17,13 @@ def list_plans(include_inactive: bool = False, session: Session = Depends(get_se
     return session.scalars(query.order_by(Plan.unit_amount_cents)).all()
 
 
+@router.post("", response_model=PlanOut, status_code=201)
+def create_plan(body: PlanIn, session: Session = Depends(get_session)):
+    if session.scalar(select(Plan).where(Plan.code == body.code)):
+        raise HTTPException(409, "plan code already exists")
+    plan = Plan(**body.model_dump())
+    session.add(plan)
+    session.commit()
+    return plan
+
+
