@@ -24,3 +24,14 @@ def make_token(customer_id: int, ttl: Optional[int] = None) -> str:
     return f"{message.decode()}.{_mac(message)}"
 
 
+def read_token(token: str) -> Optional[int]:
+    try:
+        message, mac = token.rsplit(".", 1)
+    except ValueError:
+        return None
+    if not hmac.compare_digest(_mac(message.encode()), mac):
+        return None
+    customer_id, expires = base64.urlsafe_b64decode(message.encode()).decode().split(":")
+    if int(expires) < time.time():
+        return None
+    return int(customer_id)
