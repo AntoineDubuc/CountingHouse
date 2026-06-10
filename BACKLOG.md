@@ -65,3 +65,9 @@ Deliveries are attempted once. Two resellers have reported missing `invoice.paid
 
 - **Opened:** April 2026 by a customer request · **Labels:** portal, nice-to-have · **Owner:** unassigned
 
+## 11. Redesign the customer portal
+
+- **Opened:** June 2026 by product · **Labels:** portal · **Owner:** unassigned
+
+The portal looks dated. Redesign it.
+
