@@ -47,3 +47,11 @@ def build_payload(event: dict) -> dict:
                 "number": invoice["number"],
                 "status": invoice["status"],
                 "customer_id": invoice["customer_id"],
+                "customer_name": invoice["customer_name"],
+                "total": invoice["total_cents"],
+                "currency": invoice["currency"],
+                "period": {"start": invoice["period_start"], "end": invoice["period_end"]},
+            },
+            "payment": build_payment_block(event.get("payment")),
+        },
+    }
