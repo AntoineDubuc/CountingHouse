@@ -78,3 +78,16 @@ def pay(
     try:
         payment = billing.pay(invoice_id)
         if payment["status"] != "succeeded":
+            error = "Your card was declined. Please update your card and try again."
+    except BillingError as exc:
+        error = "We couldn't take this payment right now." if exc.status >= 500 else exc.detail
+    if error:
+        return templates.TemplateResponse(
+            request,
+            "invoice.html",
+            {"invoice": invoice, "card": billing.payment_method(customer_id), "error": error},
+            status_code=402,
+        )
+    return RedirectResponse(f"/invoices/{invoice_id}", status_code=303)
+
+
