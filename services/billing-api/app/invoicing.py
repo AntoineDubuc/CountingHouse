@@ -161,3 +161,18 @@ def build_invoice(
         draft.lines.append(DraftLine("Minimum charge adjustment", 1, top_up, top_up, kind="adjustment"))
         draft.subtotal_cents += top_up
         net = plan.minimum_charge_cents
+
+    # Negative totals become customer credit rather than a refund.
+    if net < 0:
+        draft.credit_applied_cents = net
+        net = 0
+    elif customer.credit_balance_cents > 0:
+        draft.credit_applied_cents = min(customer.credit_balance_cents, net)
+        net -= draft.credit_applied_cents
+
+    if not tax_exempt and customer.tax_rate:
+        draft.tax_cents = round_half_up(net * float(customer.tax_rate))
+    draft.total_cents = net + draft.tax_cents
+    return draft
+
+
