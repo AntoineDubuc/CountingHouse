@@ -31,3 +31,18 @@ def deliver(session: Session, reseller: ResellerEndpoint, event_type: str, paylo
         delivery.error = "reseller has no webhook endpoint configured"
         return delivery
     try:
+        resp = httpx.post(
+            reseller.webhook_url,
+            content=body,
+            headers={"Content-Type": "application/json", "X-Signature": sign(reseller.webhook_secret, body)},
+            timeout=config.DELIVERY_TIMEOUT_SECONDS,
+        )
+        delivery.response_code = resp.status_code
+        delivery.status = "delivered" if resp.is_success else "failed"
+        if resp.is_success:
+            delivery.delivered_at = datetime.utcnow()
+    except httpx.HTTPError as exc:
+        delivery.status = "failed"
+        delivery.error = str(exc)
+        log.warning("delivery to reseller %s failed: %s", reseller.id, exc)
+    return delivery
