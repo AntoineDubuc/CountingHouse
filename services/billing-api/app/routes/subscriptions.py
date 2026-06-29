@@ -52,3 +52,8 @@ def create_subscription(body: SubscriptionIn, session: Session = Depends(get_ses
     return sub
 
 
+@router.get("/{subscription_id}", response_model=SubscriptionOut)
+def get_subscription(subscription_id: int, session: Session = Depends(get_session)):
+    return _get_subscription(session, subscription_id)
+
+
