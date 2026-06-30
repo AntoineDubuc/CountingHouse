@@ -65,3 +65,15 @@ def set_payment_method(
         raise HTTPException(402, f"card rejected: {exc.code or exc}")
     for existing in session.scalars(select(PaymentMethod).where(PaymentMethod.customer_id == customer_id)):
         existing.is_default = False
+    method = PaymentMethod(
+        customer_id=customer_id,
+        payrail_v1_token=token.id,
+        brand=token.brand,
+        last4=token.last4,
+        exp_month=token.exp_month,
+        exp_year=token.exp_year,
+        is_default=True,
+    )
+    session.add(method)
+    session.commit()
+    return method
