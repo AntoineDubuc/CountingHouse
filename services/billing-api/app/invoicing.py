@@ -176,3 +176,9 @@ def build_invoice(
     return draft
 
 
+def next_invoice_number(session: Session, on: date) -> str:
+    prefix = f"INV-{on:%Y%m}-"
+    count = session.scalar(select(func.count(Invoice.id)).where(Invoice.number.like(f"{prefix}%"))) or 0
+    return f"{prefix}{count + 1:05d}"
+
+
