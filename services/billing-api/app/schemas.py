@@ -93,3 +93,21 @@ class InvoiceLineOut(ORM):
     proration: bool
 
 
+class InvoiceOut(ORM):
+    id: int
+    number: str
+    customer_id: int
+    status: str
+    currency: str
+    subtotal_cents: int
+    discount_cents: int
+    credit_applied_cents: int
+    tax_cents: int
+    total_cents: int
+    period_start: date
+    period_end: date
+    due_at: Optional[datetime]
+    paid_at: Optional[datetime]
+    lines: list[InvoiceLineOut] = []
+
+
