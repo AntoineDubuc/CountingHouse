@@ -66,3 +66,16 @@ def pay_invoice(
     return payment
 
 
+@router.post("/{invoice_id}/credit-notes", response_model=CreditNoteOut, status_code=201)
+def create_credit_note(invoice_id: int, body: CreditNoteIn, session: Session = Depends(get_session)):
+    # Credit notes are entered by hand by Finance today. See BACKLOG.md item 3.
+    invoice = _get_invoice(session, invoice_id)
+    if invoice.status not in ("open", "paid"):
+        raise HTTPException(409, f"cannot credit a {invoice.status} invoice")
+    if body.amount_cents > invoice.total_cents:
+        raise HTTPException(422, "credit exceeds invoice total")
+    note = CreditNote(invoice_id=invoice.id, **body.model_dump())
+    session.add(note)
+    invoice.customer.credit_balance_cents += body.amount_cents
+    session.commit()
+    return note
