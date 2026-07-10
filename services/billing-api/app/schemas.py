@@ -111,3 +111,14 @@ class InvoiceOut(ORM):
     lines: list[InvoiceLineOut] = []
 
 
+class PaymentOut(ORM):
+    id: int
+    invoice_id: int
+    amount_cents: int
+    status: str
+    attempt_number: int
+    payrail_v1_charge_id: Optional[str]
+    failure_code: Optional[str]
+    refunded_cents: int
+
+

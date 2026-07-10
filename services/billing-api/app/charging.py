@@ -41,3 +41,24 @@ def charge_invoice(session: Session, invoice: Invoice, payrail: PayRailV1Client,
         raise NoPaymentMethod(f"customer {invoice.customer_id} has no payment method")
 
     attempt = len(invoice.payments) + 1
+    try:
+        charge = payrail.create_charge(
+            token=method.payrail_v1_token,
+            amount_cents=invoice.total_cents,
+            currency=invoice.currency,
+            idempotency_key=f"inv-{invoice.id}-attempt-{attempt}",
+            description=f"Invoice {invoice.number}",
+        )
+    except PayRailError as exc:
+        payment = Payment(
+            invoice_id=invoice.id,
+            amount_cents=invoice.total_cents,
+            currency=invoice.currency,
+            status="failed",
+            attempt_number=attempt,
+            failure_code=exc.code or "processor_error",
+            source=source,
+        )
+        session.add(payment)
+        _start_dunning(session, invoice)
+        return payment
