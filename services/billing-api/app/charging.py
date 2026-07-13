@@ -62,3 +62,24 @@ def charge_invoice(session: Session, invoice: Invoice, payrail: PayRailV1Client,
         session.add(payment)
         _start_dunning(session, invoice)
         return payment
+
+    payment = Payment(
+        invoice_id=invoice.id,
+        amount_cents=invoice.total_cents,
+        currency=invoice.currency,
+        status="succeeded" if charge.status == "succeeded" else "failed",
+        attempt_number=attempt,
+        payrail_v1_charge_id=charge.id or None,
+        payrail_v1_status=charge.status,
+        failure_code=charge.failure_code,
+        source=source,
+    )
+    session.add(payment)
+    if payment.status == "succeeded":
+        mark_paid(invoice, payment)
+    else:
+        _start_dunning(session, invoice)
+        publish_invoice_event("invoice.payment_failed", invoice, payment)
+    return payment
+
+
