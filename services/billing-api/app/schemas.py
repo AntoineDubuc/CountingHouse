@@ -122,3 +122,8 @@ class PaymentOut(ORM):
     refunded_cents: int
 
 
+class RefundIn(BaseModel):
+    amount_cents: Optional[int] = Field(default=None, gt=0)
+    reason: str = "requested_by_customer"
+
+
