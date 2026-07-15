@@ -83,3 +83,9 @@ def charge_invoice(session: Session, invoice: Invoice, payrail: PayRailV1Client,
     return payment
 
 
+def _start_dunning(session: Session, invoice: Invoice) -> None:
+    existing = session.scalar(select(DunningState).where(DunningState.invoice_id == invoice.id))
+    if existing is None:
+        session.add(DunningState(invoice_id=invoice.id, attempts=1, last_attempt_at=datetime.utcnow()))
+
+
