@@ -27,3 +27,11 @@ def create_plan(body: PlanIn, session: Session = Depends(get_session)):
     return plan
 
 
+@router.post("/{code}/archive", response_model=PlanOut)
+def archive_plan(code: str, session: Session = Depends(get_session)):
+    plan = session.scalar(select(Plan).where(Plan.code == code))
+    if plan is None:
+        raise HTTPException(404, "plan not found")
+    plan.active = False
+    session.commit()
+    return plan
