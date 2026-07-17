@@ -127,3 +127,10 @@ class RefundIn(BaseModel):
     reason: str = "requested_by_customer"
 
 
+class CreditNoteIn(BaseModel):
+    amount_cents: int = Field(gt=0)
+    reason: str
+    memo: Optional[str] = None
+    created_by: str
+
+
