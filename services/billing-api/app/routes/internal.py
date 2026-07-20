@@ -90,3 +90,17 @@ def dunning_candidates(session: Session = Depends(get_session)):
     return out
 
 
+@router.post("/invoices/{invoice_id}/retry-result")
+def record_retry_result(invoice_id: int, body: RetryResultIn, session: Session = Depends(get_session)):
+    invoice = session.get(Invoice, invoice_id)
+    state = session.scalar(select(DunningState).where(DunningState.invoice_id == invoice_id))
+    if invoice is None or state is None:
+        raise HTTPException(404, "no dunning state for invoice")
+    state.attempts += 1
+    state.last_attempt_at = datetime.utcnow()
+    payment = Payment(
+        invoice_id=invoice.id,
+        amount_cents=invoice.total_cents,
+        currency=invoice.currency,
+        status=body.status,
+        attempt_number=len(invoice.payments) + 1,

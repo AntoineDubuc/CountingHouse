@@ -89,3 +89,14 @@ def _start_dunning(session: Session, invoice: Invoice) -> None:
         session.add(DunningState(invoice_id=invoice.id, attempts=1, last_attempt_at=datetime.utcnow()))
 
 
+def refund_payment(session: Session, payment: Payment, amount_cents: int, payrail: PayRailV1Client) -> Payment:
+    if payment.status != "succeeded" or not payment.payrail_v1_charge_id:
+        raise ValueError("only succeeded PayRail payments can be refunded")
+    remaining = payment.amount_cents - payment.refunded_cents
+    if amount_cents > remaining:
+        raise ValueError(f"refund exceeds remaining {remaining}")
+    payrail.refund(payment.payrail_v1_charge_id, amount_cents)
+    payment.refunded_cents += amount_cents
+    if payment.refunded_cents == payment.amount_cents:
+        payment.status = "refunded"
+    return payment
