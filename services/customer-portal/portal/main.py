@@ -91,3 +91,10 @@ def pay(
     return RedirectResponse(f"/invoices/{invoice_id}", status_code=303)
 
 
+@app.get("/payment-method", response_class=HTMLResponse)
+def payment_method(request: Request, customer_id: int = Depends(current_customer), billing: BillingClient = Depends(get_billing)):
+    return templates.TemplateResponse(
+        request, "payment_method.html", {"card": billing.payment_method(customer_id), "error": None}
+    )
+
+
