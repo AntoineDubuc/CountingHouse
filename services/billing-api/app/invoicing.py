@@ -182,3 +182,17 @@ def next_invoice_number(session: Session, on: date) -> str:
     return f"{prefix}{count + 1:05d}"
 
 
+def persist_invoice(session: Session, sub: Subscription, draft: DraftInvoice, period_start: date, period_end: date) -> Invoice:
+    now = datetime.utcnow()
+    invoice = Invoice(
+        number=next_invoice_number(session, period_start),
+        customer_id=sub.customer_id,
+        subscription_id=sub.id,
+        status="draft",
+        currency=sub.plan.currency,
+        subtotal_cents=draft.subtotal_cents,
+        discount_cents=draft.discount_cents,
+        credit_applied_cents=draft.credit_applied_cents,
+        tax_cents=draft.tax_cents,
+        total_cents=draft.total_cents,
+        period_start=period_start,
