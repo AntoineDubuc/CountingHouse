@@ -57,3 +57,17 @@ def get_subscription(subscription_id: int, session: Session = Depends(get_sessio
     return _get_subscription(session, subscription_id)
 
 
+@router.post("/{subscription_id}/change", response_model=SubscriptionOut)
+def change_subscription(subscription_id: int, body: ChangePlanIn, session: Session = Depends(get_session)):
+    sub = _get_subscription(session, subscription_id)
+    if sub.status not in ("active", "trialing"):
+        raise HTTPException(409, f"cannot change a {sub.status} subscription")
+    effective = body.effective_on or date.today()
+    if not (sub.current_period_start <= effective < sub.current_period_end):
+        raise HTTPException(422, "effective date must fall in the current period")
+    if body.plan_code:
+        new_plan = _plan_by_code(session, body.plan_code)
+        if new_plan.id == sub.plan_id:
+            raise HTTPException(409, "already on that plan")
+        if new_plan.currency != sub.plan.currency:
+            raise HTTPException(422, "cannot change currency mid-subscription")
