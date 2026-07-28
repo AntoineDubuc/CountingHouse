@@ -59,3 +59,7 @@ def test_pay_success_redirects(client):
     assert resp.status_code == 303
 
 
+def test_declined_payment_shows_error(client):
+    resp = client("failed").post("/invoices/5/pay")
+    assert resp.status_code == 402
+    assert "declined" in resp.text
