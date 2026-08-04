@@ -196,3 +196,23 @@ def persist_invoice(session: Session, sub: Subscription, draft: DraftInvoice, pe
         tax_cents=draft.tax_cents,
         total_cents=draft.total_cents,
         period_start=period_start,
+        period_end=period_end,
+        service_interval=sub.plan.interval,
+        issued_at=now,
+        due_at=now + timedelta(days=settings.invoice_due_days),
+    )
+    for line in draft.lines:
+        invoice.lines.append(
+            InvoiceLine(
+                description=line.description,
+                quantity=line.quantity,
+                unit_amount_cents=line.unit_amount_cents,
+                amount_cents=line.amount_cents,
+                proration=line.proration,
+                kind=line.kind,
+            )
+        )
+    session.add(invoice)
+    return invoice
+
+
