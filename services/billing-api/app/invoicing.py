@@ -216,3 +216,18 @@ def persist_invoice(session: Session, sub: Subscription, draft: DraftInvoice, pe
     return invoice
 
 
+def invoice_subscription(session: Session, sub: Subscription) -> Invoice:
+    customer = sub.customer
+    reseller = customer.reseller
+    draft = build_invoice(
+        sub,
+        sub.plan,
+        sub.current_period_start,
+        sub.current_period_end,
+        customer,
+        coupon=sub.coupon,
+        pending_plan=sub.pending_plan,
+        reseller_discount_pct=float(reseller.commission_pct) if reseller else 0.0,
+        tax_exempt=bool(reseller and reseller.tax_exempt),
+    )
+    invoice = persist_invoice(session, sub, draft, sub.current_period_start, sub.current_period_end)
