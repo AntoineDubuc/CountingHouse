@@ -71,3 +71,8 @@ Deliveries are attempted once. Two resellers have reported missing `invoice.paid
 
 The portal looks dated. Redesign it.
 
+## 12. SSO for the customer portal
+
+- **Opened:** August 2026 by sales · **Labels:** portal, sales · **Owner:** unassigned
+
+A large prospect needs SSO (SAML) for their finance team to use the portal.
