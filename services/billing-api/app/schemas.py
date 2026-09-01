@@ -134,3 +134,11 @@ class CreditNoteIn(BaseModel):
     created_by: str
 
 
+class CreditNoteOut(ORM):
+    id: int
+    invoice_id: int
+    amount_cents: int
+    reason: str
+    created_at: datetime
+
+
