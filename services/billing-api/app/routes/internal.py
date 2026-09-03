@@ -104,3 +104,20 @@ def record_retry_result(invoice_id: int, body: RetryResultIn, session: Session =
         currency=invoice.currency,
         status=body.status,
         attempt_number=len(invoice.payments) + 1,
+        payrail_v1_charge_id=body.payrail_v1_charge_id,
+        payrail_v1_status=body.status,
+        failure_code=body.failure_code,
+        source="dunning",
+    )
+    session.add(payment)
+    if body.status == "succeeded":
+        state.closed = True
+        mark_paid(invoice, payment)
+    elif body.final_attempt:
+        state.closed = True
+        invoice.status = "uncollectible"
+        publish_invoice_event("invoice.uncollectible", invoice, payment)
+    session.commit()
+    return {"invoice_status": invoice.status, "attempts": state.attempts}
+
+
