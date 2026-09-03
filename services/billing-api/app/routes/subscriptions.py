@@ -71,3 +71,12 @@ def change_subscription(subscription_id: int, body: ChangePlanIn, session: Sessi
             raise HTTPException(409, "already on that plan")
         if new_plan.currency != sub.plan.currency:
             raise HTTPException(422, "cannot change currency mid-subscription")
+        sub.pending_plan_id = new_plan.id
+    if body.quantity is not None and body.quantity != sub.quantity:
+        sub.previous_quantity = sub.quantity
+        sub.quantity = body.quantity
+    sub.plan_changed_on = effective
+    session.commit()
+    return sub
+
+
