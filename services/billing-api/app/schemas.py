@@ -142,3 +142,10 @@ class CreditNoteOut(ORM):
     created_at: datetime
 
 
+class RetryResultIn(BaseModel):
+    payrail_v1_charge_id: Optional[str] = None
+    status: str = Field(pattern="^(succeeded|failed)$")
+    failure_code: Optional[str] = None
+    final_attempt: bool = False
+
+
