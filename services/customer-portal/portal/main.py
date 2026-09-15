@@ -98,3 +98,21 @@ def payment_method(request: Request, customer_id: int = Depends(current_customer
     )
 
 
+@app.post("/payment-method", response_class=HTMLResponse)
+def update_payment_method(
+    request: Request,
+    card_number: str = Form(...),
+    exp_month: int = Form(...),
+    exp_year: int = Form(...),
+    cvc: str = Form(...),
+    customer_id: int = Depends(current_customer),
+    billing: BillingClient = Depends(get_billing),
+):
+    card = {"card_number": card_number.replace(" ", ""), "exp_month": exp_month, "exp_year": exp_year, "cvc": cvc}
+    try:
+        billing.update_card(customer_id, card)
+    except BillingError as exc:
+        return templates.TemplateResponse(
+            request, "payment_method.html", {"card": billing.payment_method(customer_id), "error": exc.detail}, status_code=402
+        )
+    return RedirectResponse("/payment-method", status_code=303)
