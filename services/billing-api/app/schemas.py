@@ -149,3 +149,6 @@ class RetryResultIn(BaseModel):
     final_attempt: bool = False
 
 
+class BillingRunIn(BaseModel):
+    run_date: date
+    charge: bool = True
