@@ -80,3 +80,12 @@ def change_subscription(subscription_id: int, body: ChangePlanIn, session: Sessi
     return sub
 
 
+@router.post("/{subscription_id}/cancel", response_model=SubscriptionOut)
+def cancel_subscription(subscription_id: int, immediately: bool = False, session: Session = Depends(get_session)):
+    sub = _get_subscription(session, subscription_id)
+    if immediately:
+        sub.status = "canceled"
+    else:
+        sub.cancel_at_period_end = True
+    session.commit()
+    return sub
