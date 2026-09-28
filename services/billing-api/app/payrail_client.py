@@ -94,3 +94,18 @@ class PayRailV1Client:
                 failure_code=data["error"]["code"],
             )
         return Charge(data["id"], data["status"], data["amount"], data["currency"], data.get("failure_code"))
+
+    def refund(self, charge_id: str, amount_cents: int) -> dict:
+        return self._post("/v1/refunds", {"charge": charge_id, "amount": amount_cents})
+
+    def get_charge(self, charge_id: str) -> Charge:
+        try:
+            resp = httpx.get(f"{self.base_url}/v1/charges/{charge_id}", headers=self._headers(), timeout=self.timeout)
+        except httpx.HTTPError as exc:
+            raise PayRailError(f"PayRail unreachable: {exc}") from exc
+        if resp.status_code != 200:
+            raise PayRailError("charge lookup failed", status=resp.status_code)
+        data = resp.json()
+        return Charge(data["id"], data["status"], data["amount"], data["currency"], data.get("failure_code"))
+
+
