@@ -121,3 +121,12 @@ def record_retry_result(invoice_id: int, body: RetryResultIn, session: Session =
     return {"invoice_status": invoice.status, "attempts": state.attempts}
 
 
+@router.post("/invoices/{invoice_id}/reminder-sent")
+def record_reminder(invoice_id: int, next_attempt_on: date, session: Session = Depends(get_session)):
+    state = session.scalar(select(DunningState).where(DunningState.invoice_id == invoice_id))
+    if state is None:
+        raise HTTPException(404, "no dunning state for invoice")
+    state.reminders_sent += 1
+    state.next_attempt_on = next_attempt_on
+    session.commit()
+    return {"reminders_sent": state.reminders_sent}
