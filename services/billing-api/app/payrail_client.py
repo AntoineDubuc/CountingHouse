@@ -109,3 +109,5 @@ class PayRailV1Client:
         return Charge(data["id"], data["status"], data["amount"], data["currency"], data.get("failure_code"))
 
 
+def get_payrail() -> PayRailV1Client:
+    return PayRailV1Client()
