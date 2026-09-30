@@ -231,3 +231,22 @@ def invoice_subscription(session: Session, sub: Subscription) -> Invoice:
         tax_exempt=bool(reseller and reseller.tax_exempt),
     )
     invoice = persist_invoice(session, sub, draft, sub.current_period_start, sub.current_period_end)
+
+    # Roll state forward.
+    if draft.coupon_consumed:
+        sub.coupon_months_used += 1
+    if draft.credit_applied_cents > 0:
+        customer.credit_balance_cents -= draft.credit_applied_cents
+    elif draft.credit_applied_cents < 0:
+        customer.credit_balance_cents += -draft.credit_applied_cents
+    if sub.pending_plan_id:
+        sub.plan_id = sub.pending_plan_id
+        sub.pending_plan_id = None
+    sub.plan_changed_on = None
+    sub.previous_quantity = None
+    if sub.cancel_at_period_end:
+        sub.status = "canceled"
+    else:
+        sub.current_period_start = sub.current_period_end
+        sub.current_period_end = add_interval(sub.current_period_end, sub.plan.interval)
+    return invoice
