@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+{% include "_topbar.html" %}
+<div class="page-head"><div><div class="eyebrow">Finance</div><h1>Settings</h1></div></div>
+<div class="grid grid-2-1">
+  <div class="card">
+    <div class="card-head"><h2>Finance team</h2><button class="btn btn-sm" data-mock="Inviting staff">{{ icon('plus') }}Invite</button></div>
+    <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Name</th><th>Role</th><th>Access</th></tr></thead>
+      <tbody>{% for m in team %}<tr><td><div class="card-mini"><div class="avatar round">{{ m.name | initials }}</div><div><div class="strong">{{ m.name }}</div><div class="small muted">{{ m.email }}</div></div></div></td><td>{{ m.role }}</td><td>{% if m.access == 'Admin' %}<span class="tag">Admin</span>{% else %}<span class="muted">{{ m.access }}</span>{% endif %}</td></tr>{% endfor %}</tbody>
+    </table>
+    </div>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <div class="card-head"><h2>Payment processor</h2><span class="pill ok">Connected</span></div>
+      <div class="card-pad"><dl class="kv"><dt>Provider</dt><dd>PayRail</dd><dt>API</dt><dd>v1 · 2019-06-01</dd></dl></div>
+      <div class="card-foot"><div class="alert warn" style="margin:0;width:100%">{{ icon('alert') }}<div class="grow small">PayRail retires API v1 on <strong>March 31, 2027</strong>.</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Customer portal</h2></div>
+      <div class="card-pad"><p class="small muted">Customers sign in with a link from their invoice email.</p></div>
+      <div class="card-foot"><a class="btn btn-sm" href="{{ portal_url }}" target="_blank" rel="noopener">{{ icon('external') }}Open portal</a></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

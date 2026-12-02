@@ -1,15 +1,22 @@
+from datetime import date
 from pathlib import Path
+from typing import Optional
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from portal import auth, config
+from portal import auth, config, formatting, mock
 from portal.billing_client import BillingClient, BillingError, get_billing
 
-app = FastAPI(title="customer-portal", version="2.2.0")
-templates = Jinja2Templates(directory=str(Path(__file__).with_name("templates")))
-templates.env.filters["money"] = lambda cents, cur="usd": f"{(cents or 0) / 100:,.2f} {cur.upper()}"
+HERE = Path(__file__).parent
+
+app = FastAPI(title="customer-portal", version="3.0.0")
+app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
+templates = Jinja2Templates(directory=str(HERE / "templates"))
+formatting.register(templates.env)
+templates.env.globals["support_email"] = config.SUPPORT_EMAIL
 
 
 def current_customer(request: Request) -> int:
@@ -22,7 +29,28 @@ def current_customer(request: Request) -> int:
 
 @app.exception_handler(401)
 def unauthorized(request: Request, exc: HTTPException):
-    return templates.TemplateResponse(request, "login.html", {"support_email": config.SUPPORT_EMAIL}, status_code=401)
+    return templates.TemplateResponse(request, "login.html", {}, status_code=401)
+
+
+@app.exception_handler(404)
+def not_found(request: Request, exc: HTTPException):
+    return templates.TemplateResponse(request, "not_found.html", {}, status_code=404)
+
+
+def current_subscription(subs: list[dict]) -> Optional[dict]:
+    """The subscription a customer thinks of as "my plan": the live one, else the latest."""
+    live = [s for s in subs if s["status"] != "canceled"]
+    return (live or subs or [None])[0]
+
+
+def renewal_estimate(sub: Optional[dict]) -> Optional[int]:
+    if not sub or sub["status"] == "canceled" or sub["cancel_at_period_end"]:
+        return None
+    return sub["plan"]["unit_amount_cents"] * sub["quantity"]
+
+
+def page(request: Request, name: str, active: str, customer: dict, **context):
+    return templates.TemplateResponse(request, name, {"active": active, "customer": customer, **context})
 
 
 @app.get("/healthz")
@@ -34,9 +62,65 @@ def healthz():
 def login(token: str):
     if auth.read_token(token) is None:
         raise HTTPException(401, "link expired")
-    response = RedirectResponse("/invoices", status_code=303)
+    response = RedirectResponse("/", status_code=303)
     response.set_cookie(auth.COOKIE_NAME, token, httponly=True, secure=True, samesite="lax")
     return response
+
+
+@app.get("/logout")
+def logout():
+    response = RedirectResponse("/signed-out", status_code=303)
+    response.delete_cookie(auth.COOKIE_NAME)
+    return response
+
+
+@app.get("/signed-out", response_class=HTMLResponse)
+def signed_out(request: Request):
+    return templates.TemplateResponse(request, "login.html", {"signed_out": True})
+
+
+@app.get("/", response_class=HTMLResponse)
+def overview(request: Request, customer_id: int = Depends(current_customer), billing: BillingClient = Depends(get_billing)):
+    customer = billing.customer(customer_id)
+    invoices = billing.invoices(customer_id)
+    sub = current_subscription(billing.subscriptions(customer_id))
+    open_invoices = [i for i in invoices if i["status"] == "open"]
+    return page(
+        request,
+        "overview.html",
+        "overview",
+        customer,
+        sub=sub,
+        renewal=renewal_estimate(sub),
+        card=billing.payment_method(customer_id),
+        recent=invoices[:5],
+        open_invoices=open_invoices,
+        open_total=sum(i["total_cents"] for i in open_invoices),
+        paid_this_year=sum(i["total_cents"] for i in invoices if i["status"] == "paid" and str(i["period_start"]).startswith(str(date.today().year))),
+    )
+
+
+@app.get("/plan", response_class=HTMLResponse)
+def plan(request: Request, customer_id: int = Depends(current_customer), billing: BillingClient = Depends(get_billing)):
+    customer = billing.customer(customer_id)
+    sub = current_subscription(billing.subscriptions(customer_id))
+    plans = billing.plans()
+    interval = sub["plan"]["interval"] if sub else "month"
+    catalog = [
+        {**p, "features": mock.plan_features(p["code"]), "current": bool(sub and p["id"] == sub["plan_id"])}
+        for p in plans
+        if p["interval"] == interval
+    ]
+    return page(
+        request,
+        "plan.html",
+        "plan",
+        customer,
+        sub=sub,
+        renewal=renewal_estimate(sub),
+        catalog=catalog,
+        card=billing.payment_method(customer_id),
+    )
 
 
 @app.get("/invoices", response_class=HTMLResponse)
@@ -44,8 +128,21 @@ def invoices(request: Request, customer_id: int = Depends(current_customer), bil
     customer = billing.customer(customer_id)
     rows = billing.invoices(customer_id)
     open_total = sum(i["total_cents"] for i in rows if i["status"] == "open")
+    return page(request, "invoices.html", "invoices", customer, invoices=rows, open_total=open_total)
+
+
+def _invoice_page(request: Request, billing: BillingClient, customer_id: int, invoice: dict, error: Optional[str], status_code: int = 200):
     return templates.TemplateResponse(
-        request, "invoices.html", {"customer": customer, "invoices": rows, "open_total": open_total}
+        request,
+        "invoice.html",
+        {
+            "active": "invoices",
+            "customer": billing.customer(customer_id),
+            "invoice": invoice,
+            "card": billing.payment_method(customer_id),
+            "error": error,
+        },
+        status_code=status_code,
     )
 
 
@@ -59,9 +156,7 @@ def invoice_detail(
     invoice = billing.invoice(invoice_id)
     if invoice["customer_id"] != customer_id:
         raise HTTPException(404, "invoice not found")
-    return templates.TemplateResponse(
-        request, "invoice.html", {"invoice": invoice, "card": billing.payment_method(customer_id), "error": None}
-    )
+    return _invoice_page(request, billing, customer_id, invoice, None)
 
 
 @app.post("/invoices/{invoice_id}/pay", response_class=HTMLResponse)
@@ -82,19 +177,20 @@ def pay(
     except BillingError as exc:
         error = "We couldn't take this payment right now." if exc.status >= 500 else exc.detail
     if error:
-        return templates.TemplateResponse(
-            request,
-            "invoice.html",
-            {"invoice": invoice, "card": billing.payment_method(customer_id), "error": error},
-            status_code=402,
-        )
-    return RedirectResponse(f"/invoices/{invoice_id}", status_code=303)
+        return _invoice_page(request, billing, customer_id, invoice, error, status_code=402)
+    return RedirectResponse(f"/invoices/{invoice_id}?paid=1", status_code=303)
 
 
 @app.get("/payment-method", response_class=HTMLResponse)
 def payment_method(request: Request, customer_id: int = Depends(current_customer), billing: BillingClient = Depends(get_billing)):
-    return templates.TemplateResponse(
-        request, "payment_method.html", {"card": billing.payment_method(customer_id), "error": None}
+    return page(
+        request,
+        "payment_method.html",
+        "payment",
+        billing.customer(customer_id),
+        card=billing.payment_method(customer_id),
+        error=None,
+        saved=request.query_params.get("saved") == "1",
     )
 
 
@@ -113,6 +209,28 @@ def update_payment_method(
         billing.update_card(customer_id, card)
     except BillingError as exc:
         return templates.TemplateResponse(
-            request, "payment_method.html", {"card": billing.payment_method(customer_id), "error": exc.detail}, status_code=402
+            request,
+            "payment_method.html",
+            {
+                "active": "payment",
+                "customer": billing.customer(customer_id),
+                "card": billing.payment_method(customer_id),
+                "error": exc.detail,
+                "saved": False,
+            },
+            status_code=402,
         )
-    return RedirectResponse("/payment-method", status_code=303)
+    return RedirectResponse("/payment-method?saved=1", status_code=303)
+
+
+@app.get("/team", response_class=HTMLResponse)
+def team(request: Request, customer_id: int = Depends(current_customer), billing: BillingClient = Depends(get_billing)):
+    customer = billing.customer(customer_id)
+    sub = current_subscription(billing.subscriptions(customer_id))
+    seats = sub["quantity"] if sub else 1
+    return page(request, "team.html", "team", customer, sub=sub, seats=seats, members=mock.team_members(customer, seats))
+
+
+@app.get("/settings", response_class=HTMLResponse)
+def settings(request: Request, customer_id: int = Depends(current_customer), billing: BillingClient = Depends(get_billing)):
+    return page(request, "settings.html", "settings", billing.customer(customer_id))

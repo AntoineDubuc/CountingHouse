@@ -1,0 +1,6 @@
+{% from "_icons.html" import icon %}
+<div class="topbar">
+  <form class="search" action="/customers" onsubmit="return false"><span>{{ icon('search') }}</span><input class="input" placeholder="Search customers, invoices…" data-mock="Global search" readonly></form>
+  <div class="spacer"></div>
+  <span class="small muted">{{ today | nicedate }}</span>
+</div>

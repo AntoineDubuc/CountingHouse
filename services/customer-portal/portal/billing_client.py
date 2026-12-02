@@ -34,6 +34,12 @@ class BillingClient:
     def invoice(self, invoice_id: int) -> dict:
         return self._check(self._client.get(f"/invoices/{invoice_id}"))
 
+    def subscriptions(self, customer_id: int) -> list[dict]:
+        return self._check(self._client.get(f"/customers/{customer_id}/subscriptions"))
+
+    def plans(self) -> list[dict]:
+        return self._check(self._client.get("/plans"))
+
     def pay(self, invoice_id: int) -> dict:
         return self._check(self._client.post(f"/invoices/{invoice_id}/pay"))
 

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_icons.html" import logo %}
+{% block title %}Not found{% endblock %}
+{% block body %}
+<div class="auth-wrap"><div class="card auth-card">
+  <div class="brand" style="padding:0">{{ logo(36) }}<span><span class="brand-name">Larkfield</span><br><span class="brand-sub">Finance</span></span></div>
+  <h1>Nothing here</h1>
+  <p class="muted" style="margin-bottom:22px">That record doesn't exist, or the link is out of date.</p>
+  <a class="btn btn-primary" href="/">Back to the dashboard</a>
+</div></div>
+{% endblock %}

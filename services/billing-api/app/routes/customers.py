@@ -3,9 +3,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import get_session
-from app.models import Customer, Invoice, PaymentMethod
+from app.models import Customer, Invoice, PaymentMethod, Subscription
 from app.payrail_client import PayRailError, PayRailV1Client, get_payrail
-from app.schemas import CardIn, CustomerIn, CustomerOut, InvoiceOut, PaymentMethodOut
+from app.schemas import CardIn, CustomerIn, CustomerOut, CustomerSubscriptionOut, InvoiceOut, PaymentMethodOut
 
 router = APIRouter(prefix="/customers", tags=["customers"])
 
@@ -37,6 +37,13 @@ def list_invoices(customer_id: int, status: str | None = None, session: Session 
     if status:
         query = query.where(Invoice.status == status)
     return session.scalars(query.order_by(Invoice.period_start.desc())).all()
+
+
+@router.get("/{customer_id}/subscriptions", response_model=list[CustomerSubscriptionOut])
+def list_subscriptions(customer_id: int, session: Session = Depends(get_session)):
+    _get_customer(session, customer_id)
+    query = select(Subscription).where(Subscription.customer_id == customer_id)
+    return session.scalars(query.order_by(Subscription.id.desc())).all()
 
 
 @router.get("/{customer_id}/payment-method", response_model=PaymentMethodOut)

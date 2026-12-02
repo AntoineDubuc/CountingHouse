@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Payments{% endblock %}
+{% block content %}
+{% include "_topbar.html" %}
+<div class="page-head">
+  <div><div class="eyebrow">Billing</div><h1>Payments</h1></div>
+  <div class="actions"><button class="btn" data-mock="Exporting payments">{{ icon('download') }}Export CSV</button></div>
+</div>
+<div class="grid grid-4" style="margin-bottom:16px">
+  <div class="card card-pad"><div class="stat-label">Gross collected</div><div class="stat-value">{{ gross | money }}</div><div class="stat-sub">All time</div></div>
+  <div class="card card-pad"><div class="stat-label">Refunded</div><div class="stat-value">{{ refunded | money }}</div><div class="stat-sub">Returned to customers</div></div>
+  <div class="card card-pad"><div class="stat-label">Failed charges</div><div class="stat-value" style="{{ 'color:var(--danger)' if failed }}">{{ failed }}</div><div class="stat-sub"><a href="/collections">See collections</a></div></div>
+  <div class="card card-pad"><div class="stat-label">Success rate</div><div class="stat-value">{{ '%.1f' % (success_rate * 100) if success_rate is not none else '—' }}%</div><div class="stat-sub">First and retry attempts</div></div>
+</div>
+<div class="card">
+  <div class="toolbar">
+    <div class="chips">
+      <button class="chip-btn on" data-chip="all">All <span class="n">{{ rows | length }}</span></button>
+      <button class="chip-btn" data-chip="succeeded">Succeeded</button>
+      <button class="chip-btn" data-chip="refund">Refunded</button>
+      <button class="chip-btn" data-chip="failed">Failed</button>
+    </div>
+    <div class="search"><span>{{ icon('search') }}</span><input class="input" placeholder="Customer or invoice" data-filter-input></div>
+  </div>
+  <div class="table-wrap">
+  <table class="table" data-filter-table>
+    <thead><tr><th>Date</th><th>Customer</th><th>Invoice</th><th class="right">Amount</th><th class="right">Refunded</th><th>Result</th><th>Source</th></tr></thead>
+    <tbody>
+    {% for p in rows[:page_size] %}
+      {% set key = 'failed' if p.status == 'failed' else ('refund' if p.refunded_cents else 'succeeded') %}
+      <tr data-row data-status="{{ key }}" data-search="{{ (p.customer_name ~ ' ' ~ p.invoice_number) | lower }}">
+        <td>{{ p.attempted_at | datetimefmt }}</td>
+        <td><a href="/customers/{{ p.customer_id }}" style="color:var(--ink)" class="strong">{{ p.customer_name }}</a></td>
+        <td><a href="/invoices/{{ p.invoice_id }}">{{ p.invoice_number }}</a></td>
+        <td class="right num strong">{{ p.amount_cents | money(p.currency) }}</td>
+        <td class="right num">{% if p.refunded_cents %}<span style="color:var(--warn);font-weight:600">−{{ p.refunded_cents | money(p.currency) }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td>{% if key == 'failed' %}<span class="pill danger">Failed</span> <span class="small muted">{{ (p.failure_code or '') | replace('_', ' ') }}</span>{% elif key == 'refund' %}<span class="pill warn">{{ 'Refunded' if p.status == 'refunded' else 'Part refunded' }}</span>{% else %}<span class="pill ok">Succeeded</span>{% endif %}</td>
+        <td class="muted">{{ {'billing_run': 'Automatic', 'portal': 'Customer portal', 'dunning': 'Retry'}.get(p.source, p.source) }}</td>
+      </tr>
+    {% endfor %}
+    <tr data-filter-empty style="display:none"><td colspan="7" class="empty">No payments match.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  {% if rows | length > page_size %}<div class="card-foot"><span class="small muted">Showing the latest {{ page_size }} of {{ rows | length }}</span><button class="btn btn-sm" data-mock="Loading older records" style="margin-left:auto">Load more</button></div>{% endif %}
+</div>
+{% endblock %}

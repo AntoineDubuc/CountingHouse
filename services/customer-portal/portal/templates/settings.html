@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Practice</div><h1>Settings</h1></div></div>
+<div class="grid grid-main">
+  <div class="card">
+    <div class="card-head"><h2>Billing details</h2></div>
+    <form class="card-pad form" data-mock="Saving billing details">
+      <div class="field"><label for="org">Practice name</label><input class="input" id="org" value="{{ customer.name }}"></div>
+      <div class="field"><label for="email">Invoice email</label><input class="input" id="email" value="{{ customer.email }}"><div class="hint">Invoices, receipts and sign-in links go here.</div></div>
+      <div class="field"><label for="addr">Billing address</label><textarea class="input" id="addr" placeholder="Street, city, state, ZIP"></textarea></div>
+      <div class="form-row" style="grid-template-columns:1fr 1fr">
+        <div class="field"><label for="tax">Tax ID</label><input class="input" id="tax" placeholder="Optional"></div>
+        <div class="field"><label for="po">PO number on invoices</label><input class="input" id="po" placeholder="Optional"></div>
+      </div>
+      <div><button class="btn btn-primary" type="submit">Save changes</button></div>
+    </form>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <div class="card-head"><h2>Notifications</h2></div>
+      <div class="card-pad" style="padding-top:6px;padding-bottom:6px">
+        <div class="toggle-row"><div><div class="strong">Invoice emails</div><div class="small muted">When a new invoice is issued</div></div><label class="switch"><input type="checkbox" checked data-mock="Notification settings"><span></span></label></div>
+        <div class="toggle-row"><div><div class="strong">Payment receipts</div><div class="small muted">After every successful charge</div></div><label class="switch"><input type="checkbox" checked data-mock="Notification settings"><span></span></label></div>
+        <div class="toggle-row"><div><div class="strong">Renewal reminders</div><div class="small muted">7 days before each renewal</div></div><label class="switch"><input type="checkbox" data-mock="Notification settings"><span></span></label></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Security</h2></div>
+      <div class="card-pad"><p class="small muted">You sign in with a secure link from your invoice email. Single sign-on for larger teams is on the way.</p></div>
+      <div class="card-foot"><button class="btn btn-sm" data-mock="Single sign-on">Set up single sign-on</button></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

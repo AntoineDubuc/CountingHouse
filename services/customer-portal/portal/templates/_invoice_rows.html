@@ -1,0 +1,19 @@
+{% from "_icons.html" import pill %}
+{% set rows = recent if recent is defined else invoices %}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>Invoice</th><th class="hide-sm">Billing period</th><th class="right">Amount</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for inv in rows %}
+    <tr class="clickable" data-href="/invoices/{{ inv.id }}">
+      <td><a class="strong" href="/invoices/{{ inv.id }}">{{ inv.number }}</a></td>
+      <td class="hide-sm muted">{{ inv.period_start | nicedate(false) }} – {{ inv.period_end | nicedate }}</td>
+      <td class="right num strong">{{ inv.total_cents | money(inv.currency) }}</td>
+      <td>{{ pill(invoice_label(inv)) }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="empty">No invoices yet. Your first one arrives at the end of your first billing period.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon, logo %}
+{% block title %}Not found{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <div class="brand" style="padding:0">{{ logo(36) }}<span><span class="brand-name">Larkfield</span><br><span class="brand-sub">Billing</span></span></div>
+    <h1>We couldn't find that page</h1>
+    <p class="muted" style="margin-bottom:22px">It may belong to a different account, or the link may be out of date.</p>
+    <a class="btn btn-primary" href="/">Back to your account</a>
+  </div>
+</div>
+{% endblock %}

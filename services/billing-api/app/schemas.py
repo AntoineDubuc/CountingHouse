@@ -79,6 +79,10 @@ class SubscriptionOut(ORM):
     cancel_at_period_end: bool
 
 
+class CustomerSubscriptionOut(SubscriptionOut):
+    plan: PlanOut
+
+
 class ChangePlanIn(BaseModel):
     plan_code: Optional[str] = None
     quantity: Optional[int] = Field(default=None, ge=1)

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon, pill %}
+{% block title %}{{ customer.name }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="/customers">Customers</a> / {{ customer.name }}</div>
+<div class="page-head" style="align-items:center">
+  <div class="cust-head">
+    <div class="avatar">{{ customer.name | initials }}</div>
+    <div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-size:26px">{{ customer.name }}</h1>{{ pill(status) }}</div>
+      <div class="meta-row"><span>{{ customer.email }}</span><span>Customer since {{ customer.created_at | nicedate }}</span><span>ID {{ customer.id }}</span></div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn" data-mock="Sending portal links">{{ icon('send') }}Send portal link</button>
+    <button class="btn" data-mock="Issuing credit notes">{{ icon('credit') }}Issue credit</button>
+    <button class="btn" data-mock="More actions">{{ icon('dots') }}</button>
+  </div>
+</div>
+
+{% if status[0] == 'Past due' %}
+<div class="alert danger">{{ icon('alert') }}<div class="grow"><strong>{{ balance | money(customer.currency) }} overdue.</strong> The last charge on file was declined. Automatic retries are running.</div><a class="btn btn-sm" href="/collections">Open collections</a></div>
+{% endif %}
+
+<div class="grid grid-4" style="margin-bottom:16px">
+  <div class="card card-pad"><div class="stat-label">MRR</div><div class="stat-value">{{ mrr | money(customer.currency) }}</div><div class="stat-sub">{% if sub and sub.interval == 'year' %}Annual plan, spread monthly{% else %}&nbsp;{% endif %}</div></div>
+  <div class="card card-pad"><div class="stat-label">Lifetime paid</div><div class="stat-value">{{ lifetime | money(customer.currency) }}</div><div class="stat-sub">{{ payments | selectattr('status', 'ne', 'failed') | list | length }} successful payments</div></div>
+  <div class="card card-pad"><div class="stat-label">Open balance</div><div class="stat-value" style="{{ 'color:var(--danger)' if balance }}">{{ balance | money(customer.currency) }}</div><div class="stat-sub">{{ invoices | selectattr('status', 'eq', 'open') | list | length }} open invoices</div></div>
+  <div class="card card-pad"><div class="stat-label">Account credit</div><div class="stat-value">{{ customer.credit_balance_cents | money(customer.currency) }}</div><div class="stat-sub">Applied to the next invoice</div></div>
+</div>
+
+<div class="grid grid-2-1">
+  <div class="stack">
+    <div class="card">
+      <div class="card-head"><h2>Subscription</h2>{% if sub %}<span class="small muted">#{{ sub.id }}</span>{% endif %}</div>
+      {% if sub %}
+      <div class="card-pad">
+        <div class="grid grid-4" style="gap:20px">
+          <div><div class="stat-label">Plan</div><div class="strong" style="margin-top:4px">{{ sub.plan_name }}</div></div>
+          <div><div class="stat-label">Seats</div><div class="strong" style="margin-top:4px">{{ sub.quantity }} × {{ sub.unit_amount_cents | money(sub.currency) }}</div></div>
+          <div><div class="stat-label">Current period</div><div class="strong" style="margin-top:4px">{{ sub.current_period_start | nicedate(false) }} – {{ sub.current_period_end | nicedate(false) }}</div></div>
+          <div><div class="stat-label">{{ 'Ends' if sub.cancel_at_period_end or sub.status == 'canceled' else 'Renews' }}</div><div class="strong" style="margin-top:4px">{{ sub.current_period_end | nicedate }}</div></div>
+        </div>
+      </div>
+      <div class="card-foot">
+        <button class="btn btn-sm" data-mock="Changing plans">Change plan</button>
+        <button class="btn btn-sm" data-mock="Changing seats">Change seats</button>
+        {% if sub.status != 'canceled' %}<button class="btn btn-sm btn-danger" data-mock="Canceling from the console">Cancel subscription</button>{% endif %}
+      </div>
+      {% else %}<div class="empty">No subscription.</div>{% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Invoices</h2><span class="small muted">{{ invoices | length }} total</span></div>
+      <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Invoice</th><th>Period</th><th class="right">Amount</th><th>Status</th><th>Issued</th></tr></thead>
+        <tbody>
+        {% for inv in invoices[:10] %}
+          <tr class="clickable" data-href="/invoices/{{ inv.id }}">
+            <td><a class="strong" href="/invoices/{{ inv.id }}">{{ inv.number }}</a></td>
+            <td class="muted">{{ inv.period_start | nicedate(false) }} – {{ inv.period_end | nicedate(false) }}</td>
+            <td class="right num strong">{{ inv.total_cents | money(inv.currency) }}</td>
+            <td>{{ pill(invoice_label(inv, today)) }}</td>
+            <td class="muted">{{ inv.issued_at | datetimefmt }}</td>
+          </tr>
+        {% else %}<tr><td colspan="5" class="empty">No invoices yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Payments</h2><span class="small muted">{{ payments | length }} attempts</span></div>
+      <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Date</th><th>Invoice</th><th class="right">Amount</th><th>Result</th><th></th></tr></thead>
+        <tbody>
+        {% for p in payments[:10] %}
+          <tr>
+            <td>{{ p.attempted_at | datetimefmt }}</td>
+            <td><a href="/invoices/{{ p.invoice_id }}">{{ p.invoice_number }}</a></td>
+            <td class="right num">{{ p.amount_cents | money(p.currency) }}</td>
+            <td>{% if p.status == 'failed' %}<span class="pill danger">Failed · {{ (p.failure_code or 'error') | replace('_', ' ') }}</span>{% elif p.refunded_cents %}<span class="pill warn">Refunded {{ p.refunded_cents | money(p.currency) }}</span>{% else %}<span class="pill ok">Succeeded</span>{% endif %}</td>
+            <td class="right">{% if p.status != 'failed' and p.refunded_cents < p.amount_cents %}<button class="btn btn-sm" data-mock="Refunds from the console">Refund</button>{% endif %}</td>
+          </tr>
+        {% else %}<tr><td colspan="5" class="empty">No payments yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-head"><h2>Billing details</h2></div>
+      <div class="card-pad">
+        <dl class="kv">
+          <dt>Card</dt><dd>{% if card %}{{ card.brand | title }} •••• {{ card.last4 }}{% else %}None{% endif %}</dd>
+          {% if card %}<dt>Expires</dt><dd>{{ '%02d' % card.exp_month }}/{{ card.exp_year }}</dd>{% endif %}
+          <dt>Tax rate</dt><dd>{{ '%.2f' % (customer.tax_rate * 100) }}%</dd>
+          <dt>Currency</dt><dd>{{ customer.currency | upper }}</dd>
+          <dt>Sold by</dt><dd>{{ 'Reseller #' ~ customer.reseller_id if customer.reseller_id else 'Direct' }}</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Activity</h2></div>
+      <ul class="timeline">
+        {% for e in timeline %}
+        <li><span class="dot {{ e.kind }}"></span><div><div class="t">{{ e.title }}</div><div class="d">{{ e.when | datetimefmt }}{% if e.detail %} · {{ e.detail }}{% endif %}</div></div>
+          <div class="a">{% if e.amount is defined and e.amount is not none %}{{ e.amount | money(e.currency) }}{% endif %}</div></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Internal notes</h2></div>
+      <div class="card-pad stack" style="gap:12px">
+        {% for n in notes %}<div class="note">{{ n.text }}<div class="by">{{ n.author }} · {{ n.when }}</div></div>{% endfor %}
+        <form class="stack" style="gap:8px" data-mock="Saving notes"><textarea class="input" placeholder="Add a note for the team…" style="min-height:70px"></textarea><div><button class="btn btn-sm" type="submit">Add note</button></div></form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

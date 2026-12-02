@@ -14,11 +14,28 @@ INVOICE = {
 }
 
 
+CUSTOMER = {"id": 42, "name": "Acme Dental", "email": "billing@acme-dental.example", "currency": "usd", "credit_balance_cents": 0}
+PLANS = [
+    {"id": 1, "code": "starter-m", "name": "Starter (monthly)", "interval": "month", "unit_amount_cents": 2900, "currency": "usd"},
+    {"id": 2, "code": "team-m", "name": "Team (monthly)", "interval": "month", "unit_amount_cents": 4900, "currency": "usd"},
+    {"id": 3, "code": "team-y", "name": "Team (annual)", "interval": "year", "unit_amount_cents": 49000, "currency": "usd"},
+]
+SUBSCRIPTION = {
+    "id": 7, "customer_id": 42, "plan_id": 2, "status": "active", "quantity": 3,
+    "current_period_start": "2026-11-09", "current_period_end": "2026-12-09", "trial_end": None,
+    "cancel_at_period_end": False, "plan": PLANS[1],
+}
+
+
 def fake_billing(pay_status="succeeded"):
     def handler(request: httpx.Request) -> httpx.Response:
         path = request.url.path
         if path == "/customers/42":
-            return httpx.Response(200, json={"id": 42, "name": "Acme Dental", "currency": "usd"})
+            return httpx.Response(200, json=CUSTOMER)
+        if path == "/customers/42/subscriptions":
+            return httpx.Response(200, json=[SUBSCRIPTION])
+        if path == "/plans":
+            return httpx.Response(200, json=PLANS)
         if path == "/customers/42/invoices":
             return httpx.Response(200, json=[INVOICE])
         if path == "/invoices/5" and request.method == "GET":
@@ -51,7 +68,7 @@ def test_requires_sign_in():
 def test_invoice_list_shows_balance(client):
     resp = client().get("/invoices")
     assert resp.status_code == 200
-    assert "98.00 USD" in resp.text
+    assert "$98.00" in resp.text
 
 
 def test_pay_success_redirects(client):
@@ -63,3 +80,44 @@ def test_declined_payment_shows_error(client):
     resp = client("failed").post("/invoices/5/pay")
     assert resp.status_code == 402
     assert "declined" in resp.text
+
+
+def test_overview_shows_plan_and_next_payment(client):
+    resp = client().get("/")
+    assert resp.status_code == 200
+    assert "Team" in resp.text
+    assert "$147.00" in resp.text  # 3 seats x $49
+    assert "Dec 9, 2026" in resp.text
+    assert "$98.00 is due" in resp.text
+
+
+def test_plan_page_lists_same_interval_plans_and_marks_current(client):
+    resp = client().get("/plan")
+    assert resp.status_code == 200
+    assert "Switch to Starter" in resp.text
+    assert "Team (annual)" not in resp.text
+    assert "Your plan</button>" in resp.text
+
+
+def test_team_page_shows_one_member_per_seat(client):
+    resp = client().get("/team")
+    assert resp.status_code == 200
+    assert resp.text.count('data-mock="Managing members"') == 3
+
+
+def test_settings_page_renders(client):
+    resp = client().get("/settings")
+    assert resp.status_code == 200
+    assert "billing@acme-dental.example" in resp.text
+
+
+def test_login_redirects_to_overview():
+    resp = TestClient(app).get(f"/login/{make_token(42)}", follow_redirects=False)
+    assert resp.status_code == 303
+    assert resp.headers["location"] == "/"
+
+
+def test_logout_clears_session():
+    resp = TestClient(app).get("/logout", follow_redirects=False)
+    assert resp.status_code == 303
+    assert COOKIE_NAME in resp.headers.get("set-cookie", "")

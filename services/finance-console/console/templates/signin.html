@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon, logo %}
+{% block title %}Sign in{% endblock %}
+{% block body %}
+<div class="signin-wrap">
+  <div class="signin-art">
+    <div class="brand" style="padding:0">{{ logo(36) }}<span><span class="brand-name">Larkfield</span><br><span class="brand-sub" style="color:var(--accent)">Finance</span></span></div>
+    <div style="position:relative;z-index:1">
+      <h2>Every customer, invoice and payment in one place.</h2>
+      <p>Revenue, renewals and collections for the Larkfield finance team.</p>
+    </div>
+    <div class="small" style="color:var(--side-muted);position:relative;z-index:1">Internal tool · Access is logged</div>
+  </div>
+  <div class="signin-form">
+    <div class="signin-card">
+      <h1 style="font-size:26px">Sign in</h1>
+      <p class="muted" style="margin:8px 0 24px">Use your Larkfield work account.</p>
+      <form method="post" action="/signin">
+        <button class="btn btn-primary btn-block sso-btn" type="submit">{{ icon('shield') }}Continue with Larkfield SSO</button>
+      </form>
+      <p class="small muted" style="margin-top:18px;text-align:center">Trouble signing in? Contact IT on #it-help.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

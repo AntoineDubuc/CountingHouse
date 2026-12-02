@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Team & seats{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow">Practice</div><h1>Team & seats</h1></div>
+  <div class="actions"><button class="btn btn-primary" data-mock="Inviting team members">{{ icon('plus') }}Invite member</button></div>
+</div>
+<div class="grid grid-3" style="margin-bottom:16px">
+  <div class="card card-pad"><div class="stat-label">Seats on your plan</div><div class="stat-value">{{ seats }}</div><div class="stat-sub">{% if sub %}{{ sub.plan.unit_amount_cents | money(sub.plan.currency) }} per seat / {{ sub.plan.interval | interval_word }}{% endif %}</div></div>
+  <div class="card card-pad"><div class="stat-label">Seats in use</div><div class="stat-value">{{ members | length }} <span class="small muted" style="font-weight:500">of {{ seats }}</span></div><div class="stat-sub">Every seat is assigned</div></div>
+  <div class="card card-pad"><div class="stat-label">Need more room?</div><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" data-mock="Adding seats">{{ icon('plus') }}Add seats</button><button class="btn btn-sm" data-mock="Removing seats">Remove seats</button></div><div class="stat-sub">Changes are prorated on your next invoice.</div></div>
+</div>
+<div class="card">
+  <div class="card-head"><h2>Members</h2><span class="small muted">{{ members | length }} people</span></div>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Name</th><th class="hide-sm">Role</th><th class="hide-sm">Last active</th><th class="right"></th></tr></thead>
+    <tbody>
+    {% for m in members %}
+      <tr>
+        <td><div class="card-mini"><div class="avatar round">{{ m.name | initials }}</div><div><div class="strong">{{ m.name }}</div><div class="small muted">{{ m.email }}</div></div></div></td>
+        <td class="hide-sm">{% if m.role == 'Owner' %}<span class="tag">Owner</span>{% else %}{{ m.role }}{% endif %}</td>
+        <td class="hide-sm muted">{{ m.last_active }}</td>
+        <td class="right"><button class="btn btn-sm" data-mock="Managing members">Manage</button></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

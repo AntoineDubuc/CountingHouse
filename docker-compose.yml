@@ -44,6 +44,17 @@ services:
       db: {condition: service_healthy}
     ports: ["8002:8002"]
 
+  finance-console:
+    build: ./services/finance-console
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://billing:${POSTGRES_PASSWORD:-billing}@db:5432/billing
+      PORTAL_URL: ${PORTAL_URL:-http://localhost:8001}
+    depends_on:
+      db: {condition: service_healthy}
+      billing-api: {condition: service_started}
+    ports: ["8003:8003"]
+
   # Jobs. Run on a schedule from deploy/crontab, or by hand:
   #   docker compose run --rm dunning-worker
   #   docker compose run --rm revenue-export python -m export.run 2026-09

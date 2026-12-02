@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon, pill %}
+{% block title %}Plan{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow">Subscription</div><h1>Your plan</h1></div>
+</div>
+
+{% if sub %}
+<div class="plan-hero" style="margin-bottom:16px">
+  <div class="row">
+    <div>
+      <div class="label">Current plan</div>
+      <div class="name">{{ sub.plan.name.split(' (')[0] }}</div>
+      <div class="price">{{ sub.plan.unit_amount_cents | money(sub.plan.currency) }} per seat, billed {{ 'yearly' if sub.plan.interval == 'year' else 'monthly' }}</div>
+    </div>
+    {{ pill(subscription_label(sub)) }}
+  </div>
+  <div class="facts">
+    <div><div class="fact-label">Seats</div><div class="fact-value">{{ sub.quantity }}</div></div>
+    <div><div class="fact-label">Current period</div><div class="fact-value">{{ sub.current_period_start | nicedate(false) }} – {{ sub.current_period_end | nicedate(false) }}</div></div>
+    {% if renewal %}
+    <div><div class="fact-label">Next renewal</div><div class="fact-value">{{ sub.current_period_end | nicedate }}</div></div>
+    <div><div class="fact-label">Renewal amount</div><div class="fact-value">{{ renewal | money(sub.plan.currency) }} <span style="font-size:12px;opacity:.7">+ tax</span></div></div>
+    {% else %}
+    <div><div class="fact-label">Ends on</div><div class="fact-value">{{ sub.current_period_end | nicedate }}</div></div>
+    {% endif %}
+  </div>
+  {% if sub.status != 'canceled' %}
+  <div class="facts" style="margin-top:22px;gap:8px">
+    <button class="btn btn-light" data-mock="Changing plans">Change plan</button>
+    <a class="btn btn-ghost-light" href="/team">Manage seats</a>
+  </div>
+  {% endif %}
+</div>
+
+{% if sub.cancel_at_period_end and sub.status != 'canceled' %}
+<div class="alert warn">{{ icon('calendar') }}<div class="grow">Your plan is set to end on <strong>{{ sub.current_period_end | nicedate }}</strong>. You'll keep full access until then.</div><button class="btn btn-sm" data-mock="Undoing a cancellation">Keep my plan</button></div>
+{% endif %}
+
+<div class="card" style="margin-bottom:16px">
+  <div class="card-head"><h2>Compare plans</h2><span class="small muted">Per seat, billed {{ 'yearly' if sub.plan.interval == 'year' else 'monthly' }}</span></div>
+  <div class="card-pad">
+    <div class="plans">
+      {% for p in catalog %}
+      <div class="card plan-card {{ 'current' if p.current }}">
+        {% if p.current %}<span class="current-flag tag">Current</span>{% endif %}
+        <h3>{{ p.name.split(' (')[0] }}</h3>
+        <div class="price">{{ p.unit_amount_cents | price(p.currency) }} <span>per seat / {{ p.interval | interval_word }}</span></div>
+        <ul>{% for f in p.features %}<li>{{ f }}</li>{% endfor %}</ul>
+        <div class="spacer"></div>
+        {% if p.current %}<button class="btn btn-block" disabled style="opacity:.6;cursor:default">Your plan</button>
+        {% else %}<button class="btn btn-block" data-mock="Switching to {{ p.name.split(' (')[0] }}">Switch to {{ p.name.split(' (')[0] }}</button>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-2" style="align-items:start">
+  <div class="card">
+    <div class="card-head"><h2>Billing</h2></div>
+    <div class="card-pad">
+      <dl class="kv">
+        <dt>Billed</dt><dd>{{ 'Yearly' if sub.plan.interval == 'year' else 'Monthly' }}</dd>
+        <dt>Payment method</dt><dd>{% if card %}{{ card.brand | title }} •••• {{ card.last4 }}{% else %}None{% endif %}</dd>
+        <dt>Invoices sent to</dt><dd>{{ customer.email }}</dd>
+      </dl>
+    </div>
+    <div class="card-foot"><a class="btn btn-sm" href="/payment-method">Update card</a><a class="btn btn-sm" href="/invoices">Invoices</a></div>
+  </div>
+  {% if sub.status != 'canceled' and not sub.cancel_at_period_end %}
+  <div class="card">
+    <div class="card-head"><h2>Cancel subscription</h2></div>
+    <div class="card-pad"><p class="small muted">Your plan stays active until the end of the current billing period, {{ sub.current_period_end | nicedate }}. You can come back any time.</p></div>
+    <div class="card-foot"><button class="btn btn-sm btn-danger" data-mock="Online cancellation">Cancel subscription</button></div>
+  </div>
+  {% endif %}
+</div>
+{% else %}
+<div class="card empty">You don't have a plan yet. Contact <a href="mailto:{{ support_email }}">{{ support_email }}</a> to get started.</div>
+{% endif %}
+{% endblock %}

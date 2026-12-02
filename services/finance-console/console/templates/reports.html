@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon, pill %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+{% include "_topbar.html" %}
+<div class="page-head"><div><div class="eyebrow">Finance</div><h1>Reports</h1></div></div>
+<div class="grid grid-3" style="margin-bottom:16px">
+  {% for r in [('Revenue recognition', 'Recognized vs deferred revenue by month, for the accounting system.'), ('Tax summary', 'Sales tax collected by rate and month, ready for filing.'), ('Customer cohorts', 'Retention and expansion by the month customers joined.')] %}
+  <div class="card card-pad stack" style="gap:10px">
+    <h3>{{ r[0] }}</h3><p class="small muted">{{ r[1] }}</p>
+    <div><button class="btn btn-sm" data-mock="{{ r[0] }}">Open report</button></div>
+  </div>
+  {% endfor %}
+</div>
+<div class="card">
+  <div class="card-head"><h2>Monthly revenue exports</h2><span class="small muted">Uploaded to the accounting system on the 1st</span></div>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Month</th><th>File</th><th>Status</th><th class="right">Manual fixes</th><th></th></tr></thead>
+    <tbody>
+    {% for e in exports %}
+      <tr>
+        <td class="strong">{{ e.month.strftime('%B %Y') }}</td>
+        <td class="mono muted">{{ e.file }}</td>
+        <td>{{ pill(e.status) }}</td>
+        <td class="right num">{{ e.fixes or '—' }}</td>
+        <td class="right"><button class="btn btn-sm" data-mock="Export downloads">{{ icon('download') }}Download</button></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

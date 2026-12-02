@@ -5,7 +5,8 @@ Larkfield Systems' billing platform: subscriptions, invoicing and payments for o
 | Component | What it does |
 |---|---|
 | `services/billing-api` | Customers, plans, subscriptions, invoices, payments. Talks to PayRail. |
-| `services/customer-portal` | Customers view invoices, pay, and update their card. |
+| `services/customer-portal` | Customers see their plan, view and pay invoices, and update their card. |
+| `services/finance-console` | Internal: revenue dashboard, customers, invoices, payments and collections for Finance. Read-only on the billing database. |
 | `services/partner-webhooks` | Sends invoice events to resellers. |
 | `jobs/dunning-worker` | Nightly: retries failed payments and emails customers. |
 | `jobs/revenue-export` | Monthly: revenue files for Finance, uploaded to the accounting system. |
@@ -23,6 +24,21 @@ docker compose up --build
 - billing-api: http://localhost:8000/docs
 - customer portal: http://localhost:8001
 - partner-webhooks: http://localhost:8002
+- finance console: http://localhost:8003
+
+Load a year of demo customers, invoices and payments (wipes the local database):
+
+```sh
+docker compose exec billing-api python -m app.demo_seed --reset
+```
+
+Sign in to the portal as a demo customer with a link from:
+
+```sh
+docker compose exec customer-portal python -c "from portal.auth import make_token; print('http://localhost:8001/login/' + make_token(1))"
+```
+
+Some portal and console buttons (plan changes, seat changes, exports, notes) are placeholders and show a "coming soon" notice.
 
 Jobs run on demand:
 

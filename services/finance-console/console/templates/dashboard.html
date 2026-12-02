@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon, pill %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+{% include "_topbar.html" %}
+<div class="page-head">
+  <div><div class="eyebrow">Welcome back, {{ staff.name.split(' ')[0] }}</div><h1>Revenue overview</h1></div>
+  <div class="actions">
+    <button class="btn" data-mock="Exporting the dashboard">{{ icon('download') }}Export</button>
+    <a class="btn btn-primary" href="/reports">{{ icon('reports') }}Month-end reports</a>
+  </div>
+</div>
+
+<div class="grid grid-4" style="margin-bottom:16px">
+  <div class="card card-pad kpi">
+    <div class="stat-label">Monthly recurring revenue</div>
+    <div class="stat-value">{{ mrr | money }}</div>
+    <div class="stat-sub">{{ (mrr * 12) | money }} annual run rate</div>
+  </div>
+  <div class="card card-pad kpi">
+    <div class="stat-label">Active subscriptions</div>
+    <div class="stat-value">{{ live_count }}</div>
+    <div class="stat-sub">{{ seats }} seats{% if canceling %} · {{ canceling }} ending soon{% endif %}</div>
+  </div>
+  <div class="card card-pad kpi">
+    <div class="stat-label">Collected, last 30 days {% if last30_change is not none %}<span class="delta {{ 'up' if last30_change >= 0 else 'down' }}">{{ last30_change | pct }}</span>{% endif %}</div>
+    <div class="stat-value">{{ last30 | money }}</div>
+    <div class="stat-sub">vs the 30 days before</div>
+  </div>
+  <a class="card card-pad kpi" href="/collections" style="color:inherit">
+    <div class="stat-label">Outstanding</div>
+    <div class="stat-value" style="{{ 'color:var(--danger)' if overdue_count }}">{{ outstanding | money }}</div>
+    <div class="stat-sub">{{ open_count }} open invoice{{ 's' if open_count != 1 }}{% if overdue_count %} · <span style="color:var(--danger);font-weight:600">{{ overdue_count }} overdue</span>{% endif %}</div>
+  </a>
+</div>
+
+<div class="grid grid-2-1" style="margin-bottom:16px">
+  <div class="card">
+    <div class="card-head"><h2>Billed vs collected</h2>
+      <div class="chart-legend"><span style="--c:#cfe3d8">Billed</span><span style="--c:var(--brand)">Collected</span></div>
+    </div>
+    <div class="chart">
+      <div class="bars">
+        {% for r in series %}
+        <div class="bar-group {{ 'current' if loop.last }}">
+          <div class="bar billed" style="height:{{ (r.billed / series_max * 100) | round(1) }}%"></div>
+          <div class="bar collected" style="height:{{ (r.collected / series_max * 100) | round(1) }}%"></div>
+          <div class="tip"><strong>{{ r.month.strftime('%B %Y') }}</strong>{% if loop.last %} (so far){% endif %}<br>Billed {{ r.billed | money }}<br>Collected {{ r.collected | money }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="bar-labels">{% for r in series %}<div>{{ r.month.strftime('%b') }}</div>{% endfor %}</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Revenue by plan</h2><span class="small muted">Share of MRR</span></div>
+    <div class="card-pad" style="padding-top:8px">
+      {% for m in mix %}
+      <div class="mix-row">
+        <div><div class="strong">{{ m.plan }}</div><div class="small muted">{{ m.subscriptions }} subs · {{ m.seats }} seats</div></div>
+        <div class="mix-track"><div class="mix-fill" style="width:{{ (m.share * 100) | round(1) }}%;{% if loop.index == 2 %}background:#4f9a7c{% elif loop.index == 3 %}background:var(--accent){% endif %}"></div></div>
+        <div class="num strong">{{ m.mrr | compact }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-2-1">
+  <div class="card">
+    <div class="card-head"><h2>Renewing in the next 30 days</h2><span class="small muted">{{ renewals | length }} subscriptions · {{ renewals | sum(attribute='amount') | money }} before tax</span></div>
+    <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Customer</th><th>Plan</th><th class="right">Seats</th><th class="right">Amount</th><th>Renews</th></tr></thead>
+      <tbody>
+      {% for r in renewals[:8] %}
+        <tr class="clickable" data-href="/customers/{{ r.customer_id }}">
+          <td><a class="strong" href="/customers/{{ r.customer_id }}">{{ r.customer_name }}</a></td>
+          <td>{{ r.plan_name }}</td>
+          <td class="right num">{{ r.quantity }}</td>
+          <td class="right num strong">{{ r.amount | money(r.currency) }}</td>
+          <td>{{ r.renews_on | nicedate(false) }} <span class="small muted">· in {{ (r.renews_on - today).days }}d</span></td>
+        </tr>
+      {% else %}<tr><td colspan="5" class="empty">No renewals in the next 30 days.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% if renewals | length > 8 %}<div class="card-foot"><a class="small strong" href="/customers">{{ renewals | length - 8 }} more in Customers</a></div>{% endif %}
+  </div>
+  <div class="stack">
+    <div class="card">
+      <div class="card-head"><h2>Needs attention</h2><a class="link" href="/collections">Collections</a></div>
+      {% if collections %}
+      <ul class="timeline" style="padding-top:4px">
+        {% for c in collections[:4] %}
+        <li><span class="dot danger"></span><div><a class="t" href="/customers/{{ c.customer_id }}" style="color:var(--ink)">{{ c.customer_name }}</a><div class="d">{{ c.number }} · {{ c.attempts }} failed attempt{{ 's' if c.attempts != 1 }}</div></div><div class="a">{{ c.total_cents | money(c.currency) }}</div></li>
+        {% endfor %}
+      </ul>
+      {% else %}<div class="empty">Nothing overdue. Nice.</div>{% endif %}
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Latest payments</h2><a class="link" href="/payments">All payments</a></div>
+      <ul class="timeline" style="padding-top:4px">
+        {% for p in recent %}
+        <li><span class="dot {{ 'danger' if p.status == 'failed' else 'ok' }}"></span><div><a class="t" href="/customers/{{ p.customer_id }}" style="color:var(--ink)">{{ p.customer_name }}</a><div class="d">{{ p.attempted_at | datetimefmt }}{% if p.status == 'failed' %} · failed{% endif %}</div></div><div class="a" style="{{ 'color:var(--danger)' if p.status == 'failed' }}">{{ p.amount_cents | money(p.currency) }}</div></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

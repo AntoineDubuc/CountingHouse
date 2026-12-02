@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon, pill %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+{% include "_topbar.html" %}
+<div class="page-head">
+  <div><div class="eyebrow">Billing</div><h1>Customers</h1></div>
+  <div class="actions">
+    <button class="btn" data-mock="Exporting customers">{{ icon('download') }}Export CSV</button>
+    <button class="btn btn-primary" data-mock="Adding customers">{{ icon('plus') }}New customer</button>
+  </div>
+</div>
+<div class="card">
+  <div class="toolbar">
+    <div class="chips">
+      <button class="chip-btn on" data-chip="all">All <span class="n">{{ rows | length }}</span></button>
+      {% for label in ['Active', 'Past due', 'Canceling', 'Canceled'] %}{% if counts[label] %}
+      <button class="chip-btn" data-chip="{{ label }}">{{ label }} <span class="n">{{ counts[label] }}</span></button>
+      {% endif %}{% endfor %}
+    </div>
+    <div class="search"><span>{{ icon('search') }}</span><input class="input" placeholder="Filter by name or email" data-filter-input></div>
+  </div>
+  <div class="table-wrap">
+  <table class="table" data-filter-table>
+    <thead><tr><th>Customer</th><th>Plan</th><th class="right">Seats</th><th class="right">MRR</th><th>Status</th><th>Renews</th><th class="right">Balance</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="clickable" data-href="/customers/{{ r.id }}" data-row data-status="{{ r.status[0] }}" data-search="{{ (r.name ~ ' ' ~ r.email) | lower }}">
+        <td><div class="card-mini"><div class="avatar">{{ r.name | initials }}</div><div><a class="strong" href="/customers/{{ r.id }}" style="color:var(--ink)">{{ r.name }}</a><div class="small muted">{{ r.email }}</div></div></div></td>
+        <td>{% if r.sub %}{{ r.sub.plan_name.split(' (')[0] }} <span class="small muted">· {{ 'yearly' if r.sub.interval == 'year' else 'monthly' }}</span>{% else %}—{% endif %}</td>
+        <td class="right num">{{ r.sub.quantity if r.sub else '—' }}</td>
+        <td class="right num strong">{{ r.mrr | money if r.mrr else '—' }}</td>
+        <td>{{ pill(r.status) }}</td>
+        <td class="muted">{% if r.sub and r.status[0] in ('Active', 'Past due') %}{{ r.sub.current_period_end | nicedate }}{% elif r.sub and r.status[0] == 'Canceling' %}Ends {{ r.sub.current_period_end | nicedate(false) }}{% else %}—{% endif %}</td>
+        <td class="right num {{ 'strong' if r.balance }}" style="{{ 'color:var(--danger)' if r.status[0] == 'Past due' }}">{{ r.balance | money if r.balance else '—' }}</td>
+      </tr>
+    {% endfor %}
+    <tr data-filter-empty style="display:none"><td colspan="7" class="empty">No customers match.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

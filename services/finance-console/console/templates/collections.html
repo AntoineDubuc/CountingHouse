@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Collections{% endblock %}
+{% block content %}
+{% include "_topbar.html" %}
+<div class="page-head">
+  <div><div class="eyebrow">Billing</div><h1>Collections</h1></div>
+  <div class="actions"><button class="btn" data-mock="Retry schedules">{{ icon('settings') }}Retry schedule</button></div>
+</div>
+<div class="grid grid-3" style="margin-bottom:16px">
+  <div class="card card-pad"><div class="stat-label">Revenue at risk</div><div class="stat-value" style="{{ 'color:var(--danger)' if at_risk }}">{{ at_risk | money }}</div><div class="stat-sub">Unpaid after a failed charge</div></div>
+  <div class="card card-pad"><div class="stat-label">Accounts affected</div><div class="stat-value">{{ accounts }}</div><div class="stat-sub">{{ rows | length }} invoices in retry</div></div>
+  <div class="card card-pad"><div class="stat-label">Oldest overdue</div><div class="stat-value">{{ oldest }} days</div><div class="stat-sub">Retries run on days 1, 3, 7 and 14</div></div>
+</div>
+<div class="card">
+  <div class="card-head"><h2>In retry</h2><span class="small muted">Automatic retries and reminder emails are sent overnight</span></div>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Customer</th><th>Invoice</th><th class="right">Amount</th><th>Reason</th><th class="right">Attempts</th><th class="right">Overdue</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td><a class="strong" href="/customers/{{ r.customer_id }}" style="color:var(--ink)">{{ r.customer_name }}</a><div class="small muted">{{ r.customer_email }}</div></td>
+        <td><a href="/invoices/{{ r.invoice_id }}">{{ r.number }}</a></td>
+        <td class="right num strong">{{ r.total_cents | money(r.currency) }}</td>
+        <td><span class="pill danger">{{ r.failure_code | replace('_', ' ') | capitalize }}</span></td>
+        <td class="right num">{{ r.attempts }}</td>
+        <td class="right num" style="{{ 'color:var(--danger);font-weight:650' if r.days_overdue > 14 }}">{{ r.days_overdue }}d</td>
+        <td class="right" style="white-space:nowrap"><button class="btn btn-sm" data-mock="Manual retries">{{ icon('refresh') }}Retry</button> <button class="btn btn-sm" data-mock="Reminder emails">{{ icon('send') }}Remind</button></td>
+      </tr>
+    {% else %}<tr><td colspan="7" class="empty">Nothing in collections.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

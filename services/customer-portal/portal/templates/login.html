@@ -1,7 +1,22 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon, logo %}
 {% block title %}Sign in{% endblock %}
-{% block content %}
-<h1>Sign in</h1>
-<p>Use the link in your most recent invoice email to sign in. Links expire after 7 days.</p>
-<p>Need a new link? Email <a href="mailto:{{ support_email }}">{{ support_email }}</a>.</p>
+{% block body %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <div class="brand" style="padding:0">{{ logo(36) }}<span><span class="brand-name">Larkfield</span><br><span class="brand-sub">Billing</span></span></div>
+    {% if signed_out %}
+    <h1>You're signed out</h1>
+    <p class="muted">To come back, open the sign-in link from your latest Larkfield invoice email.</p>
+    {% else %}
+    <h1>Sign in to your billing account</h1>
+    <p class="muted">We use secure, password-free links. There's nothing to remember.</p>
+    {% endif %}
+    <ol class="auth-steps">
+      <li><span class="n">1</span><span>Open your most recent invoice email from Larkfield.</span></li>
+      <li><span class="n">2</span><span>Click <strong>View your account</strong>. Links stay valid for 7 days.</span></li>
+    </ol>
+    <div class="alert info" style="margin:0">{{ icon('mail') }}<div class="grow">Need a new link? Email <a href="mailto:{{ support_email }}">{{ support_email }}</a>.</div></div>
+  </div>
+</div>
 {% endblock %}

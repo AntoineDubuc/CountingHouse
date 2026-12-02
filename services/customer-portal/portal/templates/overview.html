@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon, pill %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Welcome back</div>
+    <h1>{{ customer.name }}</h1>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/invoices">{{ icon('invoice') }}All invoices</a>
+    <a class="btn btn-primary" href="/plan">Manage plan</a>
+  </div>
+</div>
+
+{% if open_invoices %}
+<div class="alert warn">
+  {{ icon('alert') }}
+  <div class="grow"><strong>{{ open_total | money(customer.currency) }} is due.</strong>
+    {{ open_invoices | length }} unpaid invoice{{ 's' if open_invoices | length > 1 }}. Pay now to keep your account in good standing.</div>
+  <a class="btn btn-sm btn-primary" href="/invoices/{{ open_invoices[-1].id }}">Pay now</a>
+</div>
+{% endif %}
+
+<div class="grid grid-3" style="margin-bottom:16px">
+  <div class="card card-pad">
+    <div class="stat-label">Current plan</div>
+    {% if sub %}
+    <div class="stat-value" style="font-size:22px">{{ sub.plan.name.split(' (')[0] }}</div>
+    <div class="stat-sub">{{ sub.quantity }} seat{{ 's' if sub.quantity != 1 }} · billed {{ 'yearly' if sub.plan.interval == 'year' else 'monthly' }}</div>
+    {% else %}<div class="stat-value" style="font-size:22px">No plan</div>{% endif %}
+  </div>
+  <div class="card card-pad">
+    <div class="stat-label">Next payment</div>
+    {% if renewal %}
+    <div class="stat-value">{{ renewal | money(customer.currency) }}</div>
+    <div class="stat-sub">on {{ sub.current_period_end | nicedate }} · before tax</div>
+    {% elif sub and sub.cancel_at_period_end %}
+    <div class="stat-value" style="font-size:22px">None</div>
+    <div class="stat-sub">Your plan ends {{ sub.current_period_end | nicedate }}</div>
+    {% else %}<div class="stat-value" style="font-size:22px">None scheduled</div>{% endif %}
+  </div>
+  <div class="card card-pad">
+    <div class="stat-label">Paid this year</div>
+    <div class="stat-value">{{ paid_this_year | money(customer.currency) }}</div>
+    <div class="stat-sub">{% if customer.credit_balance_cents %}{{ customer.credit_balance_cents | money(customer.currency) }} credit on account{% else %}Across all paid invoices{% endif %}</div>
+  </div>
+</div>
+
+<div class="grid grid-main">
+  <div class="card">
+    <div class="card-head"><h2>Recent invoices</h2><a class="link" href="/invoices">View all</a></div>
+    {% include "_invoice_rows.html" with context %}
+  </div>
+  <div class="stack">
+    <div class="card">
+      <div class="card-head"><h2>Your plan</h2>{% if sub %}{{ pill(subscription_label(sub)) }}{% endif %}</div>
+      {% if sub %}
+      <div class="card-pad">
+        <dl class="kv">
+          <dt>Plan</dt><dd>{{ sub.plan.name }}</dd>
+          <dt>Seats</dt><dd>{{ sub.quantity }}</dd>
+          <dt>Price</dt><dd>{{ sub.plan.unit_amount_cents | money(sub.plan.currency) }} / seat / {{ sub.plan.interval | interval_word }}</dd>
+          <dt>{{ 'Ends' if sub.cancel_at_period_end or sub.status == 'canceled' else 'Renews' }}</dt><dd>{{ sub.current_period_end | nicedate }}</dd>
+        </dl>
+      </div>
+      <div class="card-foot"><a class="btn btn-sm" href="/plan">View plan details</a></div>
+      {% else %}<div class="empty">You don't have an active plan.</div>{% endif %}
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Payment method</h2><a class="link" href="/payment-method">Update</a></div>
+      <div class="card-pad">
+        {% if card %}
+        <div class="card-mini"><div class="logo">{{ card.brand }}</div><div><div class="strong">{{ card.brand | title }} ending {{ card.last4 }}</div><div class="small muted">Expires {{ '%02d' % card.exp_month }}/{{ card.exp_year }}</div></div></div>
+        {% else %}<p class="muted">No card on file. <a href="/payment-method">Add a card</a> so renewals go through automatically.</p>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

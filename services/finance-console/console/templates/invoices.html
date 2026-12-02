@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon, pill %}
+{% block title %}Invoices{% endblock %}
+{% block content %}
+{% include "_topbar.html" %}
+<div class="page-head">
+  <div><div class="eyebrow">Billing</div><h1>Invoices</h1></div>
+  <div class="actions"><button class="btn" data-mock="Exporting invoices">{{ icon('download') }}Export CSV</button><button class="btn btn-primary" data-mock="Manual invoices">{{ icon('plus') }}New invoice</button></div>
+</div>
+<div class="grid grid-3" style="margin-bottom:16px">
+  <div class="card card-pad"><div class="stat-label">Issued this month</div><div class="stat-value">{{ issued_this_month | money }}</div></div>
+  <div class="card card-pad"><div class="stat-label">Open</div><div class="stat-value">{{ open_total | money }}</div><div class="stat-sub">{{ counts.open }} invoices awaiting payment</div></div>
+  <div class="card card-pad"><div class="stat-label">Overdue</div><div class="stat-value" style="{{ 'color:var(--danger)' if overdue_total }}">{{ overdue_total | money }}</div><div class="stat-sub">Past their due date</div></div>
+</div>
+<div class="card">
+  <div class="toolbar">
+    <div class="chips">
+      <button class="chip-btn on" data-chip="all">All <span class="n">{{ counts.all }}</span></button>
+      <button class="chip-btn" data-chip="open">Open <span class="n">{{ counts.open }}</span></button>
+      <button class="chip-btn" data-chip="paid">Paid <span class="n">{{ counts.paid }}</span></button>
+    </div>
+    <div class="search"><span>{{ icon('search') }}</span><input class="input" placeholder="Invoice number or customer" data-filter-input></div>
+  </div>
+  <div class="table-wrap">
+  <table class="table" data-filter-table>
+    <thead><tr><th>Invoice</th><th>Customer</th><th>Period</th><th class="right">Amount</th><th>Status</th><th>Issued</th><th>Due</th></tr></thead>
+    <tbody>
+    {% for inv in rows[:page_size] %}
+      <tr class="clickable" data-href="/invoices/{{ inv.id }}" data-row data-status="{{ inv.status }}" data-search="{{ (inv.number ~ ' ' ~ inv.customer_name) | lower }}">
+        <td><a class="strong" href="/invoices/{{ inv.id }}">{{ inv.number }}</a></td>
+        <td><a href="/customers/{{ inv.customer_id }}" style="color:var(--ink)">{{ inv.customer_name }}</a></td>
+        <td class="muted">{{ inv.period_start | nicedate(false) }} – {{ inv.period_end | nicedate(false) }}</td>
+        <td class="right num strong">{{ inv.total_cents | money(inv.currency) }}</td>
+        <td>{{ pill(invoice_label(inv, today)) }}</td>
+        <td class="muted">{{ inv.issued_at | datetimefmt }}</td>
+        <td class="muted">{{ inv.due_at | datetimefmt if inv.status == 'open' else '—' }}</td>
+      </tr>
+    {% endfor %}
+    <tr data-filter-empty style="display:none"><td colspan="7" class="empty">No invoices match.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  {% if rows | length > page_size %}<div class="card-foot"><span class="small muted">Showing the latest {{ page_size }} of {{ rows | length }}</span><button class="btn btn-sm" data-mock="Loading older records" style="margin-left:auto">Load more</button></div>{% endif %}
+</div>
+{% endblock %}
